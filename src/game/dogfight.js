@@ -18,7 +18,7 @@ export const DF_GOAL = 5;
 export function initDogfight(ctx) {
   const $ = (id) => document.getElementById(id);
   const home = $('df-home'), howto = $('df-howto'), end = $('df-end'), bar = $('df-bar');
-  const df = { active: false, kills: 0, over: false };
+  const df = { active: false, kills: 0, over: false, endTimer: 0 };
 
   // Phones: short words on the flight buttons, so nothing is a symbol only (lesson from Snake Ladder #115)
   if (ctx.touch) {
@@ -42,6 +42,7 @@ export function initDogfight(ctx) {
   function play() {
     if (typeof window.initAudio === 'function') { try { window.initAudio(); } catch (e) { /* audio blocked */ } }
     show(home, false); show(howto, false); show(end, false);
+    clearTimeout(df.endTimer);   // a round that was just ending never closes the new one
     df.kills = 0; df.over = false;
     ctx.start();
     df.active = true;
@@ -57,7 +58,7 @@ export function initDogfight(ctx) {
     const jets = df.kills * 100, fuelB = won ? fuel * 2 : 0, hpB = won ? hp : 0;
     const score = jets + fuelB + hpB;
     // a moment to see the last explosion (or the crash) before the screen comes up
-    setTimeout(() => {
+    df.endTimer = setTimeout(() => {
       df.active = false;
       show(bar, false);
       ctx.stop(won, score);
@@ -131,7 +132,11 @@ export function initDogfight(ctx) {
     },
     onCrash(reason) {
       if (!df.active || df.over) return;
-      finish(false, /SHOT DOWN/.test(reason) ? 'You were shot down by an enemy missile.' : `You crashed (${reason.toLowerCase()}).`);
+      // plain words for a tester (12-Dec-2026, user: "yes to the clearer crash message"); the game's own crash reasons
+      // (HARD LANDING 79365 FPM, TERRAIN IMPACT ...) are pilot words that mean nothing on this screen
+      finish(false, /SHOT DOWN/.test(reason) ? 'You were shot down by an enemy missile.'
+        : /STRUCTURE|OVERSPEED/.test(reason) ? 'Your jet broke apart: it flew far too fast. Ease off the power in a steep dive.'
+        : 'You flew into the ground. Pull the nose up early when you dive after a jet.');
     },
     finish
   };
