@@ -64,7 +64,7 @@ game = json.dumps({
     "github": "saiqulmodi",
     "coins": COINS,
     "one_line": "Shoot down 5 enemy jets before your fuel runs out, in a 3D fighter jet over real South India.",
-    "how_to_play": "Press Play: you start in the air. Follow the bar at the top to the nearest enemy jet, point your nose at it and fire a missile; drop flares when a missile comes at you. Phone: STEER stick and labelled buttons. Computer: S/W nose up/down, A/D roll, Shift/Ctrl power, F missile, Space gun, U flares.",
+    "how_to_play": "Press Play: you start in the air. Follow the bar at the top to the nearest enemy jet, point your nose at it and fire a missile; turn hard when a missile comes at you (flares go off by themselves). Phone: STEER stick and labelled buttons. Computer: S/W nose up/down, A/D roll, Shift/Ctrl power, F missile, Space gun, U flares.",
     "description": "A 3D fighter jet game on real flight physics over real South India terrain: shoot down 5 enemy jets before your fuel runs out. The full Stratos page text is kept in stratos-games-site/games/saiqulmodi-skyforge/game.json.",
 }, indent=2) + "\n"
 # "coins" on one line, as the Stratos file had it: { "spend": false, "why": "..." }

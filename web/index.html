@@ -603,7 +603,7 @@
         <div class="df-step"><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="14" width="28" height="44" rx="7" fill="#0f172a" stroke="#f97316" stroke-width="2"/><path d="M20 20c4 4 4 8 4 12v10h-8V32c0-4 0-8 4-12z" fill="none" stroke="#fdba74" stroke-width="2.2"/><rect x="38" y="14" width="28" height="44" rx="7" fill="#0f172a" stroke="#f97316" stroke-width="2"/><circle cx="52" cy="33" r="8" fill="none" stroke="#fdba74" stroke-width="2.2"/><path d="M52 21v6M52 39v6M40 33h6M58 33h6" stroke="#fdba74" stroke-width="2.2"/></svg>
           <p><b>Shoot:</b> point your nose at the jet and tap <b>MISSILE</b>. It locks on the jet for you. Very close? Hold <b>GUN</b>. Every jet you shoot down reloads your missiles.</p></div>
         <div class="df-step"><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="10" y="12" width="52" height="48" rx="9" fill="#0f172a" stroke="#f97316" stroke-width="2"/><circle cx="36" cy="30" r="6" fill="#fde047"/><path d="M36 18v4M36 38v4M24 30h4M44 30h4M28 52c3-5 5-7 8-8M44 52c-3-5-5-7-8-8" stroke="#fdba74" stroke-width="2.2" fill="none"/></svg>
-          <p><b>Missile coming</b> (fast beeping)? Tap <b>FLARES</b> and turn hard. Flares pull enemy missiles away from you.</p></div>
+          <p><b>Missile coming</b> (fast beeping)? Turn hard. Your jet drops <b>flares</b> by itself to pull the missile away; you can tap <b>FLARES</b> for more.</p></div>
       </div>
       <div data-df-page="computer">
         <div class="df-step"><svg viewBox="0 0 72 72" aria-hidden="true"><g font-family="monospace" font-weight="700" font-size="13" text-anchor="middle"><rect x="26" y="8" width="20" height="20" rx="4" fill="#1e293b" stroke="#64748b"/><text x="36" y="23" fill="#fff">W</text><rect x="4" y="32" width="20" height="20" rx="4" fill="#1e293b" stroke="#64748b"/><text x="14" y="47" fill="#fff">A</text><rect x="26" y="32" width="20" height="20" rx="4" fill="#1e293b" stroke="#64748b"/><text x="36" y="47" fill="#fff">S</text><rect x="48" y="32" width="20" height="20" rx="4" fill="#1e293b" stroke="#64748b"/><text x="58" y="47" fill="#fff">D</text></g></svg>
@@ -613,7 +613,7 @@
         <div class="df-step"><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="20" width="60" height="32" rx="8" fill="#060c12" stroke="#f97316" stroke-width="2"/><text x="36" y="34" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">JETS 1/5</text><text x="36" y="46" text-anchor="middle" font-size="9" font-weight="700" fill="#e2e8f0" font-family="sans-serif">RIGHT ▶</text></svg>
           <p><b>Find a jet:</b> the bar at the top shows how far the nearest jet is and which way to turn. Jets also show on the radar and the map.</p></div>
         <div class="df-step"><svg viewBox="0 0 72 72" aria-hidden="true"><g font-family="monospace" font-weight="700" text-anchor="middle"><rect x="8" y="10" width="24" height="24" rx="4" fill="#1e293b" stroke="#64748b"/><text x="20" y="27" fill="#fff" font-size="14">F</text><rect x="38" y="10" width="26" height="24" rx="4" fill="#1e293b" stroke="#64748b"/><text x="51" y="27" fill="#fff" font-size="14">U</text><rect x="8" y="40" width="56" height="22" rx="4" fill="#1e293b" stroke="#64748b"/><text x="36" y="55" fill="#fff" font-size="10">SPACE  gun</text></g></svg>
-          <p><b>Shoot:</b> point at the jet and press <kbd>F</kbd> to fire a missile (it locks on for you). Very close? Hold <kbd>Space</kbd> for the gun. <b>Missile coming</b> (fast beeping)? Press <kbd>U</kbd> for flares and turn hard.</p></div>
+          <p><b>Shoot:</b> point at the jet and press <kbd>F</kbd> to fire a missile (it locks on for you). Very close? Hold <kbd>Space</kbd> for the gun. <b>Missile coming</b> (fast beeping)? Turn hard: your jet drops flares by itself (<kbd>U</kbd> for more).</p></div>
       </div>
       <div class="df-step"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M20 16h26v40H20z" fill="none" stroke="#38bdf8" stroke-width="2.5"/><path d="M20 40h26v16H20z" fill="#f87171"/><path d="M46 24l8 6v20a3 3 0 0 0 6 0V28" fill="none" stroke="#38bdf8" stroke-width="2.5"/></svg>
         <p><b>You win</b> when 5 jets are down. <b>You lose</b> if you are shot down, hit the ground, or your <b>fuel</b> (shown at the top) runs out.</p></div>
@@ -1170,6 +1170,7 @@
     });
     window.skyforgeThreats = threats;
     const rwrTone = { next: 0, seen: new Set() };
+    let autoFlareAt = 0;   // beginner dogfight: flares go off by themselves while a missile comes at the player
     let smokeAcc = 0;
     // phase 6 cameras: fly-by [,], missile camera [.], replay of the last 20 s [/] (declared early: the start-up reset uses them)
     let extCam = null;                 // null | 'flyby' | 'missile'
@@ -2676,6 +2677,9 @@
         const rw = threats.rwr, now = performance.now();
         const lvl = rw.some((r) => r.level === 'launch') ? 3 : rw.some((r) => r.level === 'lock') ? 2 : 0;
         if (lvl && now > rwrTone.next) { audio.beep(lvl === 3 ? 1650 : 1000, lvl === 3 ? 0.06 : 0.12); rwrTone.next = now + (lvl === 3 ? 110 : 280); }
+        // beginner dogfight (12-Dec-2026, user: "yes to auto flares in the beginner mission"): a pair of flares every 1.5 s
+        // while an enemy missile is in the air at us; the FLARES button / U still work as well
+        if (lvl === 3 && dogfight && dogfight.active && now > autoFlareAt) { autoFlareAt = now + 1500; window.skyforgeDecoy('FLARE'); }
         for (const r of rw) { const k = r.kind + r.level; if (r.level === 'track' && !rwrTone.seen.has(k)) { audio.beep(700, 0.06); audio.beep(900, 0.06, 0.09); } }
         rwrTone.seen = new Set(rw.map((r) => r.kind + r.level));
         // damage: smoke, then fire trailing the aircraft; lost at 0 %
@@ -2956,7 +2960,7 @@
           t.home.set(state.pos.x - Math.sin(a) * 14000, Math.min(5000, Math.max(1800, state.pos.y + (Math.random() - 0.5) * 1000)), state.pos.z - Math.cos(a) * 14000);
           t.respawnIn = 6;   // back in 6 s, not the range's usual 45 s (src/combat/phase9/targetDrones.js)
         },
-        reload() { weapons.loadout.IR = [1, 1]; weapons.loadout.RDR = [1, 1]; updateWeaponButtons(); }
+        reload() { weapons.loadout.IR = [1, 1]; weapons.loadout.RDR = [1, 1]; weapons.loadout.flares = 30; updateWeaponButtons(); }   // missiles + the 30 flares back
       });
       window.skyforgeDogfight = dogfight;   // console check
     }
