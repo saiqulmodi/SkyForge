@@ -184,7 +184,7 @@ export class ThreatManager {
     t.mesh.visible = true;
     t.state = 'patrol';
     t.timer = 0;
-    t.cool = 6;
+    t.cool = t.firstShot || 6;   // firstShot / fireEvery: optional, set by the web edition's beginner dogfight (index.html)
     t.flareT = 0;
     if (t.kind === 'bandit') { t.missiles = 2; t.flares = 12; }
     if (t.kind === 'jinker') t.flares = 12;
@@ -277,7 +277,7 @@ export class ThreatManager {
       this.addRwr('F', t.position, ownState, range < 10000 && off < 30 ? 'lock' : 'track');
       if (t.missiles > 0 && t.cool <= 0 && range > 1200 && range < 7000 && off < 20 && this.los(t.position, ownState.pos)) {
         t.missiles--;
-        t.cool = 12;
+        t.cool = t.fireEvery || 12;
         _a.copy(t.velocity).normalize();
         this.weapons.launchFrom('IR', _b.copy(t.position).addScaledVector(_a, 8), t.velocity, this.own, t);
       }
