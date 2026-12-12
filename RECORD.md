@@ -11,6 +11,9 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### 12-Dec-2026: .gitignore for personal data
+- User: "YES to the earlier option 3". New `.gitignore`: .env, .env.*, *creds*, *token*, *secret*, *.key, *.pem. No tracked file matched.
+
 ### Round 5, 12-Dec-2026: web edition home screen and dogfight goal (Stratos issue #109, Mohua's phone check)
 - User: "OK, go with the dogfight goal". Goal: **shoot down 5 enemy jets before your fuel runs out**. Web edition only (`src/game/dogfight.js` + screens in `index.html`, all behind the edition switch); the full edition is unchanged (checked in the browser).
 - Home screen (plain HTML, shows before the 3D scene loads; PLAY says LOADING… until the game is ready): title, goal in one line, big PLAY, HOW TO FLY.

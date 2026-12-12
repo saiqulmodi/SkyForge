@@ -1,0 +1,8 @@
+# Personal data never goes into git (user rule 7, 12-Dec-2026)
+.env
+.env.*
+*creds*
+*token*
+*secret*
+*.key
+*.pem
