@@ -54,8 +54,10 @@ export function nandiOverlay(wx, wz) {
   return nandiHeightAt(wx, wz) + 3; // matches the mesh offset below
 }
 
-// baseHeightAt(x, z): the real ground under the massif (world y); the detail rises from it
-export function createNandiHills(scene, baseHeightAt = () => 0) {
+// baseHeightAt(x, z): the real ground under the massif (world y); the detail rises from it.
+// terrain (graphics step 3, 13-Dec-2026): the streamed ground; its colours fill the foot of the patch and its material
+// (same detail shader) is used, so the 13 x 10 km patch no longer shows as a dark square from the air.
+export function createNandiHills(scene, baseHeightAt = () => 0, terrain = null) {
   const geometry = new THREE.PlaneGeometry(SIZE_X, SIZE_Z, SEG_X, SEG_Z);
   geometry.rotateX(-Math.PI / 2);
   const pos = geometry.attributes.position;
@@ -65,6 +67,7 @@ export function createNandiHills(scene, baseHeightAt = () => 0) {
   const scrub = new THREE.Color(0x4d6233);
   const plain = new THREE.Color(0x3e5229);
   const c = new THREE.Color();
+  const foot = new THREE.Color();
 
   for (let i = 0; i < pos.count; i++) {
     const wx = pos.getX(i) + cx;
@@ -75,13 +78,13 @@ export function createNandiHills(scene, baseHeightAt = () => 0) {
     // Bare granite high up, scrub on the flanks, farmland at the foot
     if (h > 330) c.copy(granite).lerp(graniteDark, (ridgeNoise(wx * 5, wz * 5) + 1) * 0.3);
     else if (h > 90) c.copy(scrub).lerp(granite, (h - 90) / 240);
-    else c.copy(plain).lerp(scrub, h / 90);
+    else c.copy(terrain ? terrain.colorAt(wx, wz, baseHeightAt(wx, wz), foot) : plain).lerp(scrub, h / 90);
     colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
 
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, flatShading: true }));
+  const mesh = new THREE.Mesh(geometry, terrain ? terrain.material : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, flatShading: true }));
   mesh.position.set(cx, 3, cz); // above the coarser streamed terrain so the two surfaces never z-fight
   mesh.name = 'nandi_hills';
   scene.add(mesh);

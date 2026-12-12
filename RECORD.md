@@ -11,6 +11,13 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Graphics step 3 (branch `graphics`, 13-Dec-2026): ground and water
+- User: "Step 2 approved, go for step 3 (ground)". No downloads: everything is drawn by shader code.
+- Ground (src/render/visuals.js, terrain shader): the steepest ~10 % of the ground (Western Ghats scarps, hill sides) shows bare red earth and granite; low wet ground a little greener, the high dry plateau a little browner (all levels). Medium / High / Ultra add small hills and gullies lit by the sun (fades out from altitude, so no shimmer); Low keeps the old flat look for speed.
+- Nandi Hills: the 13 x 10 km detail patch showed as a dark square from the air (own darker colours and flat shading). It now uses the ground's own colours at its foot and the same ground material (src/environment/phase6/nandiHills.js, phase6/index.js; src/world/terrain.js has the colour formula as colorAt, same colours as before).
+- Sea: broad patches of deep blue and lighter teal; Medium and up add a second, larger swell moving the other way, which hides the repeating wave tile; waves calm with distance so the horizon does not glitter with noise.
+- Render time (same method as steps 1-2): desktop 1366x768 Low 80 / Medium 72 / High 35 / Ultra 29 max fps (step 2: 82 / 75 / 35 / 28); phone 390x844 161 / 131 / 46 / 35 (step 2: 167 / 128 / 47 / 36). Load to PLAY ready 1.0-2.8 s.
+
 ### Graphics step 2 (branch `graphics`, 13-Dec-2026): sky
 - User: "a sun that slowly moves, sunset colours, stronger horizon haze"; clouds: "A) Keep the sky clear - no clouds".
 - src/render/visuals.js: the sun now moves like a clock at 20x real time (1 real minute = 20 minutes of sun) from the chosen time button and stops at dusk (no night). It rises in the east, stands in the south at noon and sets in the west (before, it sat in the east-south-east at every time, so facing west at dusk showed no sunset). Colours blend smoothly between 7 key times (sunrise 6:36, morning, noon, afternoon, golden hour, sunset 17:48, dusk). The time buttons set the clock.

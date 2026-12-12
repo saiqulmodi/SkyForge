@@ -112,6 +112,9 @@ const FINISH_SHADER = {
     }`
 };
 
+// Graphics step 3 (13-Dec-2026, ground): Low = 0 keeps the old ground; Medium / High / Ultra = 1 add sunlit relief
+const GROUND_Q = { value: 1 };
+
 const DETAIL = {
   // Real terrain colours + broad tone change, farmland patchwork on plains/plateau, tree clumps, ground grain.
   // Each layer fades out once it would be smaller than a few pixels (no shimmer from altitude).
@@ -139,6 +142,12 @@ const DETAIL = {
     c *= 0.9 + 0.2 * mix(0.5, sfFbm(wp / 380.0 + 17.0), midF);
     float fineF = 1.0 - smoothstep(1.5, 6.0, px);
     c *= 0.92 + 0.16 * mix(0.5, sfNoise(wp / 9.0), fineF);
+    // step 3: steep ground shows bare red earth and granite (Western Ghats scarps, hill sides), all levels
+    float steep = smoothstep(0.008, 0.04, 1.0 - clamp(vSfUp, 0.0, 1.0)) * land;   // top ~10 % steepest ground (500 m mesh)
+    vec3 rockC = mix(vec3(0.46, 0.34, 0.25), vec3(0.50, 0.48, 0.44), sfNoise(wp / 1800.0));
+    c = mix(c, rockC * (0.8 + 0.4 * sfNoise(wp / 160.0)), steep * 0.7);
+    // river valleys and low wet ground a little greener, dry high plateau a little browner
+    c *= mix(vec3(0.94, 1.04, 0.92), vec3(1.05, 1.0, 0.9), smoothstep(150.0, 900.0, amsl) * land);
     diffuseColor.rgb = c;
   }`,
   // Runway asphalt (PlaneGeometry: x across, y along): grain, patch repairs, rubber in the touchdown zones
@@ -181,15 +190,34 @@ const DETAIL = {
   }`
 };
 
+// step 3: small hills and gullies lit by the sun (a bent normal from world-space noise), Medium and up.
+// Fades out where a 60 m bump would be under a few pixels, so nothing shimmers from altitude.
+const DETAIL_NORMAL = {
+  terrain: /* glsl */`
+  if (uGroundQ > 0.5) {
+    vec2 wp = vSfWorld.xz;
+    float f = (1.0 - smoothstep(10.0, 45.0, length(fwidth(wp)))) * smoothstep(1.0, 6.0, vSfWorld.y + 915.0);
+    if (f > 0.01) {
+      float n0 = sfNoise(wp / 260.0) + 0.5 * sfNoise(wp / 85.0 + 3.0);
+      float nx = sfNoise((wp + vec2(25.0, 0.0)) / 260.0) + 0.5 * sfNoise((wp + vec2(25.0, 0.0)) / 85.0 + 3.0);
+      float nz = sfNoise((wp + vec2(0.0, 25.0)) / 260.0) + 0.5 * sfNoise((wp + vec2(0.0, 25.0)) / 85.0 + 3.0);
+      vec3 g = vec3(n0 - nx, 0.0, n0 - nz) * 2.2 * f;
+      normal = normalize(normal + (viewMatrix * vec4(g, 0.0)).xyz);
+    }
+  }`
+};
+
 // Adds procedural detail to a MeshStandardMaterial (kind = terrain | runway | taxi | apron)
 export function addSurfaceDetail(mat, kind) {
   if (!DETAIL[kind]) return mat;
   mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uGroundQ = GROUND_Q;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSfWorld;\nvarying vec2 vSfLocal;\nvarying float vSfHalf;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSfLocal = position.xy;\nvSfHalf = abs(position.y);\nvSfWorld = (modelMatrix * vec4(position, 1.0)).xyz;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSfWorld;\nvarying vec2 vSfLocal;\nvarying float vSfHalf;\nvarying float vSfUp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSfLocal = position.xy;\nvSfHalf = abs(position.y);\nvSfWorld = (modelMatrix * vec4(position, 1.0)).xyz;\nvSfUp = normalize(mat3(modelMatrix) * objectNormal).y;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSfWorld;\nvarying vec2 vSfLocal;\nvarying float vSfHalf;\n' + NOISE_GLSL)
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSfWorld;\nvarying vec2 vSfLocal;\nvarying float vSfHalf;\nvarying float vSfUp;\nuniform float uGroundQ;\n' + NOISE_GLSL)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (DETAIL_NORMAL[kind] || ''))
       .replace('#include <color_fragment>', '#include <color_fragment>\nfloat sfRough = 1.0;\n' + DETAIL[kind])
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * sfRough, 0.04, 1.0);');
   };
@@ -485,6 +513,7 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
       try { localStorage.setItem('skyforge.quality', tier); } catch (e) { /* storage blocked */ }
     }
     gfx.terrainRing = longView() ? HIGH_RING : 3;   // phones and Low / Medium: never more ground than before
+    GROUND_Q.value = tier === 'low' ? 0 : 1;         // step 3: sunlit ground relief and the second swell layer
     scene.fog.density = fogDensity();
     const ratio = phone && tier === 'low' ? phoneLowRatio : q.ratio;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratio));
@@ -518,6 +547,7 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
 
   // ---- Sea: glossy water with moving tileable wave normals and sky reflections ----
   let seaTex = null;
+  const SEA_T = { value: 0 };
   function attachSea(seaMesh, tileM = 200) {
     seaTex = seaNormalTexture();
     const size = seaMesh.geometry.parameters.width;
@@ -527,6 +557,28 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
       color: 0x0e4560, roughness: 0.12, metalness: 0.0,
       normalMap: seaTex, normalScale: new THREE.Vector2(0.55, 0.55), envMapIntensity: 1.1
     });
+    // step 3 (water): a second, larger swell layer moving the other way breaks up the repeating tile; waves calm with
+    // distance (no glitter noise at the horizon); broad patches of deep blue and lighter teal
+    seaMesh.material.onBeforeCompile = (sh) => {
+      sh.uniforms.uSeaT = SEA_T;
+      sh.uniforms.uGroundQ = GROUND_Q;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vSeaW;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSeaW = (modelMatrix * vec4(position, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vSeaW;\nuniform float uSeaT;\nuniform float uGroundQ;\n' + NOISE_GLSL)
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(0.8, 0.92, 1.05), vec3(1.15, 1.22, 1.0), sfNoise(vSeaW.xz / 9000.0) * 0.7 + 0.3 * sfNoise(vSeaW.xz / 2300.0));')
+        .replace('#include <normal_fragment_maps>', [
+          'vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0;',
+          'if (uGroundQ > 0.5) {',
+          '  vec3 mapN2 = texture2D(normalMap, vSeaW.xz / 730.0 + uSeaT * vec2(-0.0016, 0.0011)).xyz * 2.0 - 1.0;',
+          '  mapN = vec3(mapN.xy + mapN2.xy * 0.7, mapN.z);',
+          '}',
+          'mapN.xy *= normalScale * mix(1.0, 0.3, smoothstep(3.0, 40.0, length(fwidth(vSeaW.xz))));',
+          'normal = normalize(tbn * mapN);'
+        ].join('\n'));
+    };
+    seaMesh.material.customProgramCacheKey = () => 'sf-sea';
     old.dispose();
   }
 
@@ -610,7 +662,7 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     sunLight.target.position.copy(pos);
     sunLight.position.copy(pos).addScaledVector(sunDir, 1600);
     if (finishPass && finishPass.enabled) finishPass.uniforms.uBlur.value = THREE.MathUtils.smoothstep(kt, 350, 900);
-    if (seaTex) { seaTex.offset.x += dt * 0.004; seaTex.offset.y += dt * 0.0025; }
+    if (seaTex) { seaTex.offset.x += dt * 0.004; seaTex.offset.y += dt * 0.0025; SEA_T.value += dt; }
     fpsGuard(now);
   }
 

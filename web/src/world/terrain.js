@@ -129,6 +129,20 @@ export class Terrain {
     return y;
   }
 
+  // ground colour at a world position with world height y (also used by the Nandi Hills patch, graphics step 3)
+  colorAt(x, z, y, col) {
+    const amsl = y + AIRPORT_ELEVATION_M;
+    const n = Math.sin(x * 0.0011) * Math.cos(z * 0.0013) + Math.sin((x + z) * 0.0007) * 0.6;
+    if (amsl < 0) col.copy(COLORS.seaFloor);
+    else if (amsl < 2.5) col.copy(COLORS.beach); // thin strip where the ground meets the sea
+    else if (amsl < 350) col.copy(COLORS.lowland).lerp(COLORS.plateauDry, Math.max(0, n) * 0.4);
+    else if (amsl < 1000) col.copy(COLORS.plateau).lerp(n > 0.4 ? COLORS.plateauDry : COLORS.lowland, Math.min(1, Math.abs(n) * 0.6));
+    else if (amsl < 1500) col.copy(COLORS.hills).lerp(COLORS.forest, (amsl - 1000) / 500);
+    else if (amsl < 2100) col.copy(COLORS.forest);
+    else col.copy(COLORS.highGrass).lerp(COLORS.rock, Math.min(1, (amsl - 2100) / 400));
+    return col;
+  }
+
   buildChunk(cx, cz) {
     const geo = new THREE.PlaneGeometry(CHUNK_M, CHUNK_M, CHUNK_SEG, CHUNK_SEG);
     geo.rotateX(-Math.PI / 2);
@@ -140,15 +154,7 @@ export class Terrain {
       const x = pos.getX(i) + ox, z = pos.getZ(i) + oz;
       const y = this.baseHeightAt(x, z); // detailed overlays (Nandi Hills) draw their own mesh on top
       pos.setY(i, y);
-      const amsl = y + AIRPORT_ELEVATION_M;
-      const n = Math.sin(x * 0.0011) * Math.cos(z * 0.0013) + Math.sin((x + z) * 0.0007) * 0.6;
-      if (amsl < 0) col.copy(COLORS.seaFloor);
-      else if (amsl < 2.5) col.copy(COLORS.beach); // thin strip where the ground meets the sea
-      else if (amsl < 350) col.copy(COLORS.lowland).lerp(COLORS.plateauDry, Math.max(0, n) * 0.4);
-      else if (amsl < 1000) col.copy(COLORS.plateau).lerp(n > 0.4 ? COLORS.plateauDry : COLORS.lowland, Math.min(1, Math.abs(n) * 0.6));
-      else if (amsl < 1500) col.copy(COLORS.hills).lerp(COLORS.forest, (amsl - 1000) / 500);
-      else if (amsl < 2100) col.copy(COLORS.forest);
-      else col.copy(COLORS.highGrass).lerp(COLORS.rock, Math.min(1, (amsl - 2100) / 400));
+      this.colorAt(x, z, y, col);
       colors[i * 3] = col.r; colors[i * 3 + 1] = col.g; colors[i * 3 + 2] = col.b;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));

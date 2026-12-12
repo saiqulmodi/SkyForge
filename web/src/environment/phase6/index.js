@@ -8,7 +8,7 @@ import { createBengaluruCity } from './bengaluruCity.js';
 // terrain: the streamed South India ground (src/world/terrain.js); roads, city and hills sit on it.
 export function initPhase6Environment(scene, terrain) {
   const groundAt = (x, z) => terrain.baseHeightAt(x, z);
-  const nandiHills = createNandiHills(scene, groundAt);
+  const nandiHills = createNandiHills(scene, groundAt, terrain);
   terrain.overlays.push(nandiOverlay);
   const voblComplex = createKempegowdaStructures(scene);
   const malsr09L = createApproachLighting(scene, RUNWAY.halfLength, 1);   // approach to 09L from the west
