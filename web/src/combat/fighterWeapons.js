@@ -251,6 +251,11 @@ export class FighterWeapons {
       this.rl[i] = S.life;
       if (this.shot % S.tracerEvery === 0 && this.tracerFree.length) this.rt[i] = this.tracerFree.pop();
     }
+    // graphics step 4 (13-Dec-2026): a short muzzle flash at the gun port while it fires
+    if (fired && this.fx) {
+      _a.set(STATIONS.GUN[0], STATIONS.GUN[1], STATIONS.GUN[2] - 0.8).applyQuaternion(_q).add(own.pos);
+      this.fx.fire.emit(_a, own.vel, 1.5 + Math.random() * 0.6, 0.6, 0.05, 1.0, 0.85, 0.45, 1.0, 0);
+    }
     this.firing = fired > 0 || this.gunAcc > 0;
     return fired;
   }

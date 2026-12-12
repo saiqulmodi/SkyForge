@@ -793,6 +793,7 @@
     import { Radar, RADAR } from './src/combat/radar.js';
     import { FighterWeapons, WEAPON_NAME } from './src/combat/fighterWeapons.js';
     import { OrdnanceFx } from './src/fx/ordnanceFx.js';
+    import { WreckFx } from './src/fx/wreckFx.js';
     import { drawRadarPage, drawStoresPage } from './src/hud/radarScope.js';
     import { ThreatManager } from './src/combat/threats.js';
     import { initDogfight } from './src/game/dogfight.js';
@@ -1157,11 +1158,17 @@
     // Phase 9: fighter weapons range - target drones + ground sites, gun (Space / X-A), missiles (F) on radar lock
     const combat = initPhase9Combat(scene, {
       groundY: (x, z) => terrain.groundY(x, z),
-      onDestroyed: (t) => { flightMsg(`SPLASH - ${t.id} DESTROYED`, '#f97316', 3500); if (dogfight && t.kind === 'bandit') dogfight.onKill(t); }
+      onDestroyed: (t) => {
+        flightMsg(`SPLASH - ${t.id} DESTROYED`, '#f97316', 3500);
+        // graphics step 4: a jet shot down in the air falls away on fire (src/fx/wreckFx.js)
+        try { if (t.velocity && t.velocity.length() > 30) wreckFx.start(t); } catch (e) { console.warn('[wreckFx]', e); }   // never blocks the kill count
+        if (dogfight && t.kind === 'bandit') dogfight.onKill(t);
+      }
     });
     let combatNow = null;
     // Phase 4 (fighter upgrade): radar with lock, gun, heat-seeking + radar missiles, bombs with CCIP, flares, chaff
     const ordFx = new OrdnanceFx(scene, (x, z) => terrain.groundY(x, z));
+    const wreckFx = new WreckFx(scene, ordFx, (x, z) => terrain.groundY(x, z), () => visuals.state.quality === 'low');
     const radar = new Radar((x, z) => terrain.groundY(x, z));
     const weapons = new FighterWeapons(scene, {
       groundY: (x, z) => terrain.groundY(x, z), hMOf: (y) => amslFt(y) * 0.3048, fx: ordFx, targets: () => combat.targets.targets
@@ -1326,6 +1333,7 @@
       rec.count = 0;
       if (replay.active) replay.active = false;
       ordFx.clear();
+      wreckFx.clear();
       if (aircraft && aircraft.setStores) aircraft.setStores(weapons.loadout);
       landing.depIcao = activeEnd.icao;
       updateAPReadout();
@@ -2712,6 +2720,7 @@
         }
         if (damage.dead && !crashFx.active && !landing.crashResetAt) crash('SHOT DOWN');
       }
+      wreckFx.update(dt);
       ordFx.update(dt, renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360)));
       // on the ground: runway left ahead, or how far the take-off runway is
       let groundLine = null;

@@ -16,7 +16,9 @@ export const gfx = { aniso: 8, terrainRing: 3 }; // filled from the renderer; re
 const CLOCK_SPEED = 20;           // 1 real minute = 20 minutes of sun movement
 const CLOCK_END = 18.3;           // stops at dusk
 const TOD_HOUR = { morning: 8.5, noon: 12.5, golden: 17.0, dusk: 18.3 };
-const sunAzAt = (h) => THREE.MathUtils.degToRad(90 + (h - 12.5) * 15);   // 0 = east, 90 = south, 180 = west
+// compass bearing of the sun (0 = N, 90 = E, 180 = S, 270 = W). World axes (src/environment/phase6/geo.js): north = -x,
+// east = -z. Fixed 13-Dec-2026 (step 4): step 2 had the axes swapped, so the sun rose in the south and set in the north.
+const sunBearingAt = (h) => THREE.MathUtils.degToRad(180 + (h - 12.5) * 15);
 
 const TIMES = {
   noon:    { elev: 62,  sun: 0xfff4e6, sunI: 2.6, hemi: 0.35, exposure: 0.62, fog: 0xa9c4d8, sky: 0.4,  sat: 2.2 },
@@ -365,7 +367,8 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const st = { time: 'noon', hour: TOD_HOUR.noon, weather: 'clear', quality: 'medium', manual: false, envDirty: true };
-  let envElev = -99, lookAtMs = 0;   // sun height when the sky reflections were last built; last colour update
+  let envElev = -99, lookAtMs = 0;
+  let glareK = 0, glareHex = 0xfff1d8;   // sun glare strength and colour (step 4), set by applyLook   // sun height when the sky reflections were last built; last colour update
   const phone = isPhoneDevice();
   let phoneLowRatio = PHONE_LOW_RATIO;   // the FPS guard lowers it to 1; kept when the screen turns or resizes
   const sunDir = new THREE.Vector3();
@@ -457,8 +460,8 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
   function applyLook(rebuild = true) {
     const t = lookAt(st.hour), w = WEATHER[st.weather];
     st.time = st.hour >= 17.9 ? 'dusk' : st.hour >= 16.5 ? 'golden' : st.hour < 9.5 ? 'morning' : 'noon';   // HUD dims at dusk
-    const el = THREE.MathUtils.degToRad(t.elev), az = sunAzAt(st.hour);
-    sunDir.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)).normalize();
+    const el = THREE.MathUtils.degToRad(t.elev), b = sunBearingAt(st.hour);
+    sunDir.set(-Math.cos(el) * Math.cos(b), Math.sin(el), -Math.cos(el) * Math.sin(b)).normalize();
 
     const haze = new THREE.Color(t.fog);
     if (w.fogTint !== null) haze.lerp(new THREE.Color(w.fogTint), Math.min(1, w.overcast + 0.3)).multiplyScalar(1 - 0.45 * t.dusk);
@@ -490,10 +493,12 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
       u.uOvercast.value = w.overcast;
       u.uSat.value = 1 + (t.sat - 1) * (1 - w.overcast);
       u.uGlow.value = t.glow;
+      glareHex = t.sun;
       u.uGlowColor.value.setHex(t.sun);
     }
     // a reflection rebuild costs ~16 ms on a laptop (more on a phone): phones and Low wait for 3 deg (~36 s), others 0.75 deg (~9 s)
     const step = phone || st.quality === 'low' ? 3 : 0.75;
+    glareK = (1 - w.overcast) * Math.min(1, w.sunK) * THREE.MathUtils.smoothstep(t.elev, -0.5, 3);   // step 4: sun glare strength
     if (rebuild || Math.abs(t.elev - envElev) > step) { envElev = t.elev; st.envDirty = true; }
   }
 
@@ -662,8 +667,57 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     sunLight.target.position.copy(pos);
     sunLight.position.copy(pos).addScaledVector(sunDir, 1600);
     if (finishPass && finishPass.enabled) finishPass.uniforms.uBlur.value = THREE.MathUtils.smoothstep(kt, 350, 900);
+    updateGlare();
     if (seaTex) { seaTex.offset.x += dt * 0.004; seaTex.offset.y += dt * 0.0025; SEA_T.value += dt; }
     fpsGuard(now);
+  }
+
+  // ---- Sun glare (graphics step 4, 13-Dec-2026): a soft halo round the sun (hidden by the ground and the jet) and
+  // faint lens rings on the line from the sun through the screen centre. High / Ultra, clear weather, sun on screen.
+  function glowTexture(ring) {
+    const c = makeCanvas(128), g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    if (ring) { gr.addColorStop(0, 'rgba(255,255,255,0.25)'); gr.addColorStop(0.72, 'rgba(255,255,255,0.35)'); gr.addColorStop(0.86, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+    else { gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.08, 'rgba(255,255,255,0.75)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  const glareOpts = { transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false };
+  const glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(false), color: 0xfff1d8, ...glareOpts }));
+  glare.frustumCulled = false; glare.visible = false; glare.renderOrder = 5;
+  scene.add(glare);
+  const ringTex = glowTexture(true);
+  // [place on the line: 0 = sun, 1 = screen centre, beyond 1 = past it, size (screen heights), colour, strength]
+  const ghosts = [[0.4, 0.06, 0x9fd0ff, 0.22], [0.7, 0.1, 0xffd59a, 0.16], [1.15, 0.04, 0xb8ffcf, 0.25], [1.5, 0.16, 0xffb38a, 0.12]].map(([k, size, col, a]) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: col, depthTest: false, ...glareOpts }));
+    sp.frustumCulled = false; sp.visible = false; sp.renderOrder = 6;
+    sp.userData = { k, size, a };
+    scene.add(sp);
+    return sp;
+  });
+  const _gp = new THREE.Vector3(), _gn = new THREE.Vector3(), _gf = new THREE.Vector3();
+  function updateGlare() {
+    let vis = 0;
+    if ((st.quality === 'high' || st.quality === 'ultra') && glareK > 0.01) {
+      camera.getWorldDirection(_gf);
+      _gp.copy(camera.position).addScaledVector(sunDir, 5000);
+      _gn.copy(_gp).project(camera);
+      if (_gf.dot(sunDir) > 0) vis = 1 - THREE.MathUtils.smoothstep(Math.max(Math.abs(_gn.x), Math.abs(_gn.y)), 0.85, 1.3);
+    }
+    vis *= glareK;
+    glare.visible = vis > 0.01;
+    if (glare.visible) { glare.material.color.setHex(glareHex); glare.position.copy(_gp); glare.scale.setScalar(1500); glare.material.opacity = 0.5 * vis; }
+    const h = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * 10;   // screen height at 10 m
+    const centred = 1 - 0.6 * Math.min(1, Math.hypot(_gn.x, _gn.y));
+    for (const g of ghosts) {
+      g.visible = glare.visible;
+      if (!g.visible) continue;
+      const k = 1 - g.userData.k;
+      _gf.set(_gn.x * k, _gn.y * k, 0.5).unproject(camera).sub(camera.position).normalize();
+      g.position.copy(camera.position).addScaledVector(_gf, 10);
+      g.scale.setScalar(g.userData.size * h);
+      g.material.opacity = g.userData.a * vis * centred;
+    }
   }
 
   function render() {

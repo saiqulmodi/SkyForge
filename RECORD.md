@@ -11,6 +11,15 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Graphics step 4 (branch `graphics`, 13-Dec-2026): effects
+- User: "Step 3 approved, go for step 4 (effects)". No downloads.
+- Shot-down jets (new src/fx/wreckFx.js, hooked in index.html onDestroyed): before, the jet just vanished in a few orange dots. Now a copy of it falls away tumbling and on fire with a black smoke trail, six pieces break off, and it blows up where it hits the ground (all levels; Low uses half the puffs). Guarded so it can never stop a kill from counting in the dogfight.
+- Gun: a short muzzle flash at the gun port while firing (src/combat/fighterWeapons.js gun()).
+- Sun glare (src/render/visuals.js): a soft halo round the sun (hidden by the ground and the jet) and four faint lens rings across the screen when you look towards the sun; High / Ultra only, clear weather only.
+- Own-jet damage smoke already existed (index.html), so it was not added again.
+- FIX to step 2: the world axes are north = -x, east = -z (src/environment/phase6/geo.js); step 2 had them swapped, so the "moving sun" rose in the south and set in the north. Now checked in the game: morning 120 deg (ESE), noon 180 (S), golden hour 248 (WSW), dusk 267 (W).
+- Render time (same method as steps 1-3; "wreck" = with a burning wreck on screen): desktop 1366x768 Low 77 (wreck 76) / Medium 74 (70) / High 34 (35) / Ultra 28 (28) max fps; phone 390x844 168 (160) / 125 (105) / 48 (46) / 38 (38). Load to PLAY ready 1.1-2.1 s.
+
 ### Graphics step 3 (branch `graphics`, 13-Dec-2026): ground and water
 - User: "Step 2 approved, go for step 3 (ground)". No downloads: everything is drawn by shader code.
 - Ground (src/render/visuals.js, terrain shader): the steepest ~10 % of the ground (Western Ghats scarps, hill sides) shows bare red earth and granite; low wet ground a little greener, the high dry plateau a little browner (all levels). Medium / High / Ultra add small hills and gullies lit by the sun (fades out from altitude, so no shimmer); Low keeps the old flat look for speed.
@@ -20,7 +29,7 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ### Graphics step 2 (branch `graphics`, 13-Dec-2026): sky
 - User: "a sun that slowly moves, sunset colours, stronger horizon haze"; clouds: "A) Keep the sky clear - no clouds".
-- src/render/visuals.js: the sun now moves like a clock at 20x real time (1 real minute = 20 minutes of sun) from the chosen time button and stops at dusk (no night). It rises in the east, stands in the south at noon and sets in the west (before, it sat in the east-south-east at every time, so facing west at dusk showed no sunset). Colours blend smoothly between 7 key times (sunrise 6:36, morning, noon, afternoon, golden hour, sunset 17:48, dusk). The time buttons set the clock.
+- src/render/visuals.js: the sun now moves like a clock at 20x real time (1 real minute = 20 minutes of sun) from the chosen time button and stops at dusk (no night). It rises in the east, stands in the south at noon and sets in the west (before, it sat in the east-south-east at every time, so facing west at dusk showed no sunset). [13-Dec-2026: as first built it rose in the south and set in the north (axes swapped); fixed in step 4.] Colours blend smoothly between 7 key times (sunrise 6:36, morning, noon, afternoon, golden hour, sunset 17:48, dusk). The time buttons set the clock.
 - Sky shader: horizon haze band taller (0.16 > 0.24) and stronger (85 > 92 %), tinted warm on the sun's side; a warm sun glow sits on the horizon at sunrise and sunset. Weather presets work as before. The HUD still dims at dusk.
 - Sky reflections rebuild as the sun moves (~16 ms each on this laptop): every 0.75 deg (~9 s) on computers, every 3 deg (~36 s) on phones and Low.
 - No downloads. Same at every quality level, so render time is unchanged: desktop 1366x768 Low 82 / Medium 75 / High 35 / Ultra 28 max fps (step 1: 77 / 75 / 34 / 29); phone 390x844 167 / 128 / 47 / 36 (step 1: 165 / 127 / 46 / 39). Load to PLAY ready 1.1-2.2 s.
