@@ -11,6 +11,13 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Graphics step 2 (branch `graphics`, 13-Dec-2026): sky
+- User: "a sun that slowly moves, sunset colours, stronger horizon haze"; clouds: "A) Keep the sky clear - no clouds".
+- src/render/visuals.js: the sun now moves like a clock at 20x real time (1 real minute = 20 minutes of sun) from the chosen time button and stops at dusk (no night). It rises in the east, stands in the south at noon and sets in the west (before, it sat in the east-south-east at every time, so facing west at dusk showed no sunset). Colours blend smoothly between 7 key times (sunrise 6:36, morning, noon, afternoon, golden hour, sunset 17:48, dusk). The time buttons set the clock.
+- Sky shader: horizon haze band taller (0.16 > 0.24) and stronger (85 > 92 %), tinted warm on the sun's side; a warm sun glow sits on the horizon at sunrise and sunset. Weather presets work as before. The HUD still dims at dusk.
+- Sky reflections rebuild as the sun moves (~16 ms each on this laptop): every 0.75 deg (~9 s) on computers, every 3 deg (~36 s) on phones and Low.
+- No downloads. Same at every quality level, so render time is unchanged: desktop 1366x768 Low 82 / Medium 75 / High 35 / Ultra 28 max fps (step 1: 77 / 75 / 34 / 29); phone 390x844 167 / 128 / 47 / 36 (step 1: 165 / 127 / 46 / 39). Load to PLAY ready 1.1-2.2 s.
+
 ### Graphics step 1 (branch `graphics`, 12-Dec-2026): quality levels
 - User rules: work only on branch `graphics` in this folder; nothing to stratos-games-site until Mohua passes #109; ask before any download; order quality levels > sky > ground > effects, stop after each step.
 - Four levels (src/render/visuals.js): Low / Medium / High (bloom, 4x multisampled edges) as before, new **Ultra** = High + film finish (colour grade, soft vignette, speed blur at the screen edges from 350 kt, full by 900 kt; the centre stays sharp). Auto pick: phones Low (unchanged), computers with their own graphics card Ultra, other computers High. The FPS guard now steps one level at a time (Ultra > High > Medium > Low).

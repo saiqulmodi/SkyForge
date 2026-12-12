@@ -9,8 +9,14 @@ import { isTouchPlay } from '../core/touchControls.js';
 
 export const gfx = { aniso: 8, terrainRing: 3 }; // filled from the renderer; read by modules that make textures (terrainRing: src/world/terrain.js)
 
-// Sun azimuth matches the original light (2500, 3500, 1500)
-const SUN_AZ = Math.atan2(1500, 2500);
+// Graphics step 2 (12-Dec-2026, user: "a sun that slowly moves, sunset colours, stronger horizon haze"; clouds: "keep sky clear").
+// A clock runs at CLOCK_SPEED x real time from the chosen time of day and stops at dusk (no night). The sun rises in the
+// east (+x), stands in the south (+z) at noon (Bengaluru, 13 N) and sets in the west (-x); every colour is blended
+// between the key times below. The old fixed sun stood in the east-south-east at every time of day.
+const CLOCK_SPEED = 20;           // 1 real minute = 20 minutes of sun movement
+const CLOCK_END = 18.3;           // stops at dusk
+const TOD_HOUR = { morning: 8.5, noon: 12.5, golden: 17.0, dusk: 18.3 };
+const sunAzAt = (h) => THREE.MathUtils.degToRad(90 + (h - 12.5) * 15);   // 0 = east, 90 = south, 180 = west
 
 const TIMES = {
   noon:    { elev: 62,  sun: 0xfff4e6, sunI: 2.6, hemi: 0.35, exposure: 0.62, fog: 0xa9c4d8, sky: 0.4,  sat: 2.2 },
@@ -18,6 +24,29 @@ const TIMES = {
   golden:  { elev: 7,   sun: 0xffb070, sunI: 2.0, hemi: 0.34, exposure: 0.95, fog: 0xd8b99a, sky: 0.5,  sat: 1.5 },
   dusk:    { elev: 0.8, sun: 0xff7a40, sunI: 0.6, hemi: 0.22, exposure: 1.1, fog: 0x6f6a78, sky: 0.7,  sat: 1.3 }
 };
+// key times of the moving sun (hour of day). glow = warm sun glow on the horizon (sunrise / sunset), lift = how much
+// of the Clear Sky's pale-blue haze applies (day only)
+const SUN_KEYS = [
+  { h: 6.6,  elev: 1.5, sun: 0xff9a55, sunI: 0.9, hemi: 0.24, exposure: 1.0,  fog: 0xc9a28e, sky: 0.6,  sat: 1.4, glow: 0.55, lift: 0 },
+  { h: 8.5,  ...TIMES.morning, glow: 0.12, lift: 1 },
+  { h: 12.5, ...TIMES.noon, glow: 0, lift: 1 },
+  { h: 15.2, elev: 35,  sun: 0xfff0dc, sunI: 2.4, hemi: 0.34, exposure: 0.65, fog: 0xb0c6d6, sky: 0.42, sat: 2.1, glow: 0.04, lift: 1 },
+  { h: 17.0, ...TIMES.golden, glow: 0.3, lift: 0 },
+  { h: 17.8, elev: 2.6, sun: 0xff8a3c, sunI: 1.25, hemi: 0.27, exposure: 1.05, fog: 0xcf8e6c, sky: 0.6, sat: 1.45, glow: 0.7, lift: 0 },
+  { h: 18.3, ...TIMES.dusk, glow: 0.45, lift: 0 }
+];
+const _ca = new THREE.Color(), _cb = new THREE.Color();
+// the blended look at hour h
+function lookAt(h) {
+  h = THREE.MathUtils.clamp(h, SUN_KEYS[0].h, SUN_KEYS[SUN_KEYS.length - 1].h);
+  let i = 0;
+  while (i < SUN_KEYS.length - 2 && h > SUN_KEYS[i + 1].h) i++;
+  const a = SUN_KEYS[i], b = SUN_KEYS[i + 1], f = (h - a.h) / (b.h - a.h);
+  const n = (k) => a[k] + (b[k] - a[k]) * f;
+  const c = (k) => _ca.setHex(a[k]).lerp(_cb.setHex(b[k]), f).getHex();
+  return { elev: n('elev'), sun: c('sun'), sunI: n('sunI'), hemi: n('hemi'), exposure: n('exposure'), fog: c('fog'), sky: n('sky'),
+    sat: n('sat'), glow: n('glow'), lift: n('lift'), dusk: THREE.MathUtils.smoothstep(h, 17.7, 18.3) };
+}
 
 // Existing weather presets (the user's own); none of them adds clouds
 const WEATHER = {
@@ -262,14 +291,22 @@ function patchSky(material) {
   material.uniforms.uHaze = { value: new THREE.Color(0xa9c4d8) };
   material.uniforms.uOvercast = { value: 0.0 };
   material.uniforms.uSat = { value: 1.0 };
+  material.uniforms.uGlow = { value: 0.0 };                          // step 2: sunrise / sunset glow strength
+  material.uniforms.uGlowColor = { value: new THREE.Color(0xff8a3c) };
   material.fragmentShader = material.fragmentShader
-    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform float uSkyGain;\nuniform vec3 uHaze;\nuniform float uOvercast;\nuniform float uSat;')
+    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform float uSkyGain;\nuniform vec3 uHaze;\nuniform float uOvercast;\nuniform float uSat;\nuniform float uGlow;\nuniform vec3 uGlowColor;')
     .replace('gl_FragColor = vec4( retColor, 1.0 );', [
       'retColor *= uSkyGain;',
       'float sfL = dot(retColor, vec3(0.2126, 0.7152, 0.0722));',
       'retColor = max(mix(vec3(sfL), retColor, uSat), 0.0);',
-      'float sfHz = 1.0 - smoothstep(-0.015, 0.16, direction.y);',
-      'retColor = mix(retColor, uHaze, max(sfHz * 0.85, uOvercast));',
+      // step 2: a wider, stronger haze band at the horizon (was up to 0.16 high at 85 %), tinted warm on the sun's side
+      'float sfSide = pow(max(dot(normalize(vec3(direction.x, 0.0, direction.z)), normalize(vec3(vSunDirection.x, 0.0, vSunDirection.z))), 0.0), 3.0);',
+      'vec3 sfHaze = mix(uHaze, uGlowColor, sfSide * uGlow * 0.6);',
+      'float sfHz = 1.0 - smoothstep(-0.015, 0.24, direction.y);',
+      'retColor = mix(retColor, sfHaze, max(sfHz * 0.92, uOvercast));',
+      // the sun's glow sitting on the horizon at sunrise and sunset
+      'float sfNear = pow(max(dot(direction, vSunDirection), 0.0), 8.0) * (1.0 - smoothstep(0.0, 0.35, direction.y));',
+      'retColor += uGlowColor * (sfNear * 0.9 + sfSide * sfHz * 0.25) * uGlow * (1.0 - uOvercast);',
       'gl_FragColor = vec4( retColor, 1.0 );'
     ].join('\n'));
   material.needsUpdate = true;
@@ -299,7 +336,8 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const st = { time: 'noon', weather: 'clear', quality: 'medium', manual: false, envDirty: true };
+  const st = { time: 'noon', hour: TOD_HOUR.noon, weather: 'clear', quality: 'medium', manual: false, envDirty: true };
+  let envElev = -99, lookAtMs = 0;   // sun height when the sky reflections were last built; last colour update
   const phone = isPhoneDevice();
   let phoneLowRatio = PHONE_LOW_RATIO;   // the FPS guard lowers it to 1; kept when the screen turns or resizes
   const sunDir = new THREE.Vector3();
@@ -387,14 +425,16 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     scene.environment = envRT.texture;
   }
 
-  function applyLook() {
-    const t = TIMES[st.time], w = WEATHER[st.weather];
-    const el = THREE.MathUtils.degToRad(t.elev);
-    sunDir.set(Math.cos(el) * Math.cos(SUN_AZ), Math.sin(el), Math.cos(el) * Math.sin(SUN_AZ)).normalize();
+  // rebuildEnv false: colours and sun only (the moving sun calls this every second; reflections follow every 0.75 deg)
+  function applyLook(rebuild = true) {
+    const t = lookAt(st.hour), w = WEATHER[st.weather];
+    st.time = st.hour >= 17.9 ? 'dusk' : st.hour >= 16.5 ? 'golden' : st.hour < 9.5 ? 'morning' : 'noon';   // HUD dims at dusk
+    const el = THREE.MathUtils.degToRad(t.elev), az = sunAzAt(st.hour);
+    sunDir.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)).normalize();
 
     const haze = new THREE.Color(t.fog);
-    if (w.fogTint !== null) haze.lerp(new THREE.Color(w.fogTint), Math.min(1, w.overcast + 0.3)).multiplyScalar(st.time === 'dusk' ? 0.55 : 1);
-    if (w.hazeLift && (st.time === 'noon' || st.time === 'morning')) haze.lerp(new THREE.Color(CLEAR_HAZE), w.hazeLift);
+    if (w.fogTint !== null) haze.lerp(new THREE.Color(w.fogTint), Math.min(1, w.overcast + 0.3)).multiplyScalar(1 - 0.45 * t.dusk);
+    if (w.hazeLift && t.lift > 0) haze.lerp(new THREE.Color(CLEAR_HAZE), w.hazeLift * t.lift);
     scene.fog.color.copy(haze);
     scene.fog.density = fogDensity();
     if (!sky) {
@@ -405,7 +445,7 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     sunLight.color.setHex(t.sun);
     sunLight.intensity = t.sunI * w.sunK;
     hemiLight.intensity = t.hemi * (0.7 + 0.3 * w.sunK);
-    hemiLight.color.setHex(st.time === 'dusk' ? 0x8a8fb0 : 0xdfeeff);
+    hemiLight.color.setHex(0xdfeeff).lerp(_cb.setHex(0x8a8fb0), t.dusk);
     hemiLight.groundColor.setHex(0x4a4f3e);
     renderer.toneMappingExposure = t.exposure * (1 + w.overcast * 0.35);
 
@@ -421,8 +461,12 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
       u.uHaze.value.copy(haze);
       u.uOvercast.value = w.overcast;
       u.uSat.value = 1 + (t.sat - 1) * (1 - w.overcast);
+      u.uGlow.value = t.glow;
+      u.uGlowColor.value.setHex(t.sun);
     }
-    st.envDirty = true;
+    // a reflection rebuild costs ~16 ms on a laptop (more on a phone): phones and Low wait for 3 deg (~36 s), others 0.75 deg (~9 s)
+    const step = phone || st.quality === 'low' ? 3 : 0.75;
+    if (rebuild || Math.abs(t.elev - envElev) > step) { envElev = t.elev; st.envDirty = true; }
   }
 
   // Desktop High (more terrain streamed) can see farther in Clear Sky; everything else uses the preset's density
@@ -556,6 +600,11 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     const now = performance.now();
     const dt = Math.min(0.1, (now - lastT) / 1000);
     lastT = now;
+    // the sun moves: colours once a second, reflections when it has moved 0.75 deg (phones / Low: 3 deg)
+    if (st.hour < CLOCK_END) {
+      st.hour = Math.min(CLOCK_END, st.hour + dt * CLOCK_SPEED / 3600);
+      if (now - lookAtMs > 1000) { lookAtMs = now; applyLook(false); }
+    }
     if (st.envDirty) rebuildEnv();
     if (sky) sky.position.copy(camera.position);
     sunLight.target.position.copy(pos);
@@ -581,9 +630,10 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     renderer.setRenderTarget(prev);
   }
 
+  // the time buttons set the clock; the sun then moves on from there
   function setTime(name) {
-    if (!TIMES[name]) return;
-    st.time = name;
+    if (!TOD_HOUR[name]) return;
+    st.hour = TOD_HOUR[name];
     applyLook();
     document.querySelectorAll('[data-tod]').forEach((b) => b.classList.toggle('active', b.dataset.tod === name));
   }
