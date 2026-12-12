@@ -11,6 +11,12 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Graphics step 1 (branch `graphics`, 12-Dec-2026): quality levels
+- User rules: work only on branch `graphics` in this folder; nothing to stratos-games-site until Mohua passes #109; ask before any download; order quality levels > sky > ground > effects, stop after each step.
+- Four levels (src/render/visuals.js): Low / Medium / High (bloom, 4x multisampled edges) as before, new **Ultra** = High + film finish (colour grade, soft vignette, speed blur at the screen edges from 350 kt, full by 900 kt; the centre stays sharp). Auto pick: phones Low (unchanged), computers with their own graphics card Ultra, other computers High. The FPS guard now steps one level at a time (Ultra > High > Medium > Low).
+- Graphics choice on the home screen (web edition, also phones): Auto / Low / Medium / High / Ultra; Auto forgets a saved choice. Ultra button added to the computer bar. No downloads: only three.js add-ons already in vendor/.
+- Render time per frame (this PC: AMD Radeon integrated graphics, Chrome; 20 frames each synced with a pixel read), desktop 1366x768 at 1.5x: before Low 83 / Medium 67 / High 35 max fps; after Low 77 / Medium 75 / High 34 / Ultra 29. Phone 390x844 at 3x: before 161 / 130 / 46; after 165 / 127 / 46 / 39. Load to PLAY ready 1.0-1.5 s at every level. Real phone fps not measured (no phone here).
+
 ### 12-Dec-2026: .gitignore for personal data
 - User: "YES to the earlier option 3". New `.gitignore`: .env, .env.*, *creds*, *token*, *secret*, *.key, *.pem. No tracked file matched.
 

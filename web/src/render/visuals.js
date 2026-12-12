@@ -3,7 +3,7 @@ import { isTouchPlay } from '../core/touchControls.js';
 
 // SkyForge visual pipeline (2026-10-31): physical sky + matching haze, sky reflections (PMREM),
 // soft sun shadows that follow the aircraft, procedural surface detail (farmland, asphalt, concrete),
-// animated sea normals, aircraft paint/panel detail, quality tiers (Low / Medium / High + bloom).
+// animated sea normals, aircraft paint/panel detail, quality tiers (Low / Medium / High + bloom / Ultra + film finish).
 // Add-ons come from the official three.js examples of the same pinned version (0.160.0).
 // No cloud layers on purpose: the user wants clear, unobstructed views.
 
@@ -33,8 +33,11 @@ const WEATHER = {
 const QUALITY = {
   low:    { ratio: 1.5, shadows: false, shadowSize: 1024, bloom: false },   // sharp on a phone; the FPS guard lowers it if needed
   medium: { ratio: 1.5, shadows: true,  shadowSize: 2048, bloom: false },
-  high:   { ratio: 2.0, shadows: true,  shadowSize: 4096, bloom: true }
+  high:   { ratio: 2.0, shadows: true,  shadowSize: 4096, bloom: true },
+  // Ultra (graphics step 1, 12-Dec-2026): High + film finish (colour grade, soft vignette, speed blur at the screen edges)
+  ultra:  { ratio: 2.0, shadows: true,  shadowSize: 4096, bloom: true, finish: true }
 };
+export const QUALITY_ORDER = ['low', 'medium', 'high', 'ultra'];
 // Phones (27-Nov-2026, user): Low draws at 1.25 instead of 1.5; the FPS guard steps down below 30 FPS (computers: 24)
 const PHONE_LOW_RATIO = 1.25;
 const PHONE_MIN_FPS = 30;
@@ -58,6 +61,27 @@ float sfFbm(vec2 p) {
   return v / 0.9375;
 }
 `;
+
+// Ultra film finish, drawn after tone mapping (display colours): speed blur that grows towards the screen edges
+// (the centre, where the target is, stays sharp), a gentle S-curve and warm-highlight / cool-shadow grade, soft vignette.
+const FINISH_SHADER = {
+  uniforms: { tDiffuse: { value: null }, uBlur: { value: 0 } },
+  vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse; uniform float uBlur; varying vec2 vUv;
+    void main() {
+      vec2 d = vUv - 0.5; float r = length(d);
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float k = uBlur * 0.045 * smoothstep(0.18, 0.75, r);
+      if (k > 0.0005) { vec3 a = c; for (int i = 1; i < 8; i++) a += texture2D(tDiffuse, vUv - d * k * float(i) / 7.0).rgb; c = a / 8.0; }
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c = mix(vec3(l), c, 1.06);
+      c = mix(c, c * c * (3.0 - 2.0 * c), 0.16);
+      c *= mix(vec3(0.97, 0.99, 1.03), vec3(1.03, 1.0, 0.965), smoothstep(0.25, 0.8, l));
+      c *= 1.0 - 0.2 * smoothstep(0.42, 0.85, r);
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+    }`
+};
 
 const DETAIL = {
   // Real terrain colours + broad tone change, farmland patchwork on plains/plateau, tree clumps, ground grain.
@@ -264,8 +288,9 @@ function detectQuality(renderer) {
   } catch (e) { /* no info */ }
   const mobile = isPhoneDevice();
   const discrete = /NVIDIA|GeForce|RTX|GTX|Radeon RX|Radeon Pro|Arc A/i.test(gpu);
-  // best picture first on every computer (user: best graphics); phones start light
-  return { tier: mobile ? 'low' : 'high', manual: false, gpu, discrete, mobile };
+  // best picture first on every computer (user: best graphics); phones start light.
+  // Graphics step 1 (12-Dec-2026): a computer with its own graphics card starts on Ultra, other computers on High.
+  return { tier: mobile ? 'low' : discrete ? 'ultra' : 'high', manual: false, gpu, discrete, mobile };
 }
 
 export async function createVisuals({ renderer, scene, camera, sunLight, hemiLight }) {
@@ -311,15 +336,16 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
   }
 
   // ---- Bloom (High quality): official EffectComposer + UnrealBloomPass + OutputPass ----
-  let composer = null, bloomPass = null;
+  let composer = null, bloomPass = null, finishPass = null;
   async function ensureComposer() {
     if (composer) return true;
     try {
-      const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
+      const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { ShaderPass }] = await Promise.all([
         import('three/addons/postprocessing/EffectComposer.js'),
         import('three/addons/postprocessing/RenderPass.js'),
         import('three/addons/postprocessing/UnrealBloomPass.js'),
-        import('three/addons/postprocessing/OutputPass.js')
+        import('three/addons/postprocessing/OutputPass.js'),
+        import('three/addons/postprocessing/ShaderPass.js')
       ]);
       const size = renderer.getSize(new THREE.Vector2());
       const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
@@ -328,6 +354,9 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
       bloomPass = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.22, 0.45, 0.92);
       composer.addPass(bloomPass);
       composer.addPass(new OutputPass());
+      finishPass = new ShaderPass(FINISH_SHADER);   // Ultra only (switched in setQuality)
+      finishPass.enabled = false;
+      composer.addPass(finishPass);
       composer.setPixelRatio(renderer.getPixelRatio());
       composer.setSize(size.x, size.y);
       return true;
@@ -397,7 +426,7 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
   }
 
   // Desktop High (more terrain streamed) can see farther in Clear Sky; everything else uses the preset's density
-  const longView = () => !phone && st.quality === 'high';
+  const longView = () => !phone && (st.quality === 'high' || st.quality === 'ultra');
   function fogDensity() {
     const w = WEATHER[st.weather];
     return longView() && w.fogDensityHigh ? w.fogDensityHigh : w.fogDensity;
@@ -425,11 +454,22 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     }
     if (shadowChange) scene.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); });
     st.bloom = q.bloom && await ensureComposer();
+    if (finishPass) finishPass.enabled = !!q.finish;
     if (composer) {
       composer.setPixelRatio(renderer.getPixelRatio());
       composer.setSize(window.innerWidth, viewH());
     }
     document.querySelectorAll('[data-gfx]').forEach((b) => b.classList.toggle('active', b.dataset.gfx === tier));
+    document.querySelectorAll('[data-gfx-pick]').forEach((b) => b.classList.toggle('df-on', st.manual ? b.dataset.gfxPick === tier : b.dataset.gfxPick === 'auto'));
+    const now = document.getElementById('df-gfx-now');
+    if (now) now.textContent = st.manual ? '' : `Auto picked: ${tier[0].toUpperCase()}${tier.slice(1)}`;
+  }
+  // Auto again: forget the saved choice and let the device decide (the FPS guard steps down again when needed)
+  async function setAutoQuality() {
+    try { localStorage.removeItem('skyforge.quality'); } catch (e) { /* storage blocked */ }
+    const d = detectQuality(renderer);
+    st.manual = false;
+    await setQuality(d.tier, false);
   }
 
   // ---- Sea: glossy water with moving tileable wave normals and sky reflections ----
@@ -500,7 +540,7 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     const floor = phone ? 'low' : 'medium';   // computers keep shadows
     const minFps = phone ? PHONE_MIN_FPS : DESKTOP_MIN_FPS;
     if (fps < minFps && st.quality !== 'low' && st.quality !== floor) {
-      const next = st.quality === 'high' ? 'medium' : 'low';
+      const next = QUALITY_ORDER[QUALITY_ORDER.indexOf(st.quality) - 1];   // one step: ultra > high > medium > low
       console.info(`[visuals] ${fps.toFixed(0)} FPS - graphics ${st.quality} -> ${next}`);
       setQuality(next, false);
     } else if (fps < minFps && st.quality === 'low' && renderer.getPixelRatio() > 1) {
@@ -511,7 +551,8 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
   }
 
   let lastT = performance.now();
-  function update(pos) {
+  // pos: the aircraft; kt: its airspeed (Ultra's speed blur: none below 350 kt, full by 900 kt)
+  function update(pos, kt = 0) {
     const now = performance.now();
     const dt = Math.min(0.1, (now - lastT) / 1000);
     lastT = now;
@@ -519,6 +560,7 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     if (sky) sky.position.copy(camera.position);
     sunLight.target.position.copy(pos);
     sunLight.position.copy(pos).addScaledVector(sunDir, 1600);
+    if (finishPass && finishPass.enabled) finishPass.uniforms.uBlur.value = THREE.MathUtils.smoothstep(kt, 350, 900);
     if (seaTex) { seaTex.offset.x += dt * 0.004; seaTex.offset.y += dt * 0.0025; }
     fpsGuard(now);
   }
@@ -558,5 +600,5 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
   st.manual = q.manual;
   console.info(`[visuals] graphics ${q.tier}${q.manual ? ' (saved choice)' : ''}${q.gpu ? ' - ' + q.gpu : ''}`);
 
-  return { update, render, precompile, setTime, setWeather, setQuality, attachSea, enhanceAircraft, state: st, sky };
+  return { update, render, precompile, setTime, setWeather, setQuality, setAutoQuality, attachSea, enhanceAircraft, state: st, sky };
 }

@@ -408,6 +408,13 @@
   html body .df-scr .df-btn.df-ghost { font-size: 18px !important; padding: 12px !important; }
   html body .df-scr .df-tabs button { font-size: 16px !important; padding: 10px !important; height: auto !important; border-radius: 10px !important; white-space: normal !important; }
   .df-btn:disabled { opacity: .55; cursor: wait; }
+  /* home screen Graphics choice (graphics step 1): small, under the big buttons */
+  .df-gfx { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin: 6px auto 0; max-width: 420px; }
+  .df-gfx > span { font-size: 13px; color: #94a3b8; margin-right: 2px; }
+  html body .df-gfx button { padding: 6px 10px !important; height: auto !important; font: 600 13px system-ui, sans-serif !important; border-radius: 8px !important;
+    border: 1px solid #38bdf8; background: transparent; color: #e2e8f0; cursor: pointer; }
+  html body .df-gfx button.df-on { background: #0284c7; color: #fff; }
+  .df-gfx small { flex-basis: 100%; font-size: 12px; color: #94a3b8; min-height: 1em; }
   .df-btn:active { transform: translateY(3px); box-shadow: none; }
   .df-hero { width: min(220px, 55vw); height: auto; margin: 0 auto; display: block; }
   /* How to Fly */
@@ -585,6 +592,11 @@
       <div class="df-goal">Shoot down 5 enemy jets before your fuel runs out.<small>You start in the air. Win 100 points for every jet.</small></div>
       <button id="df-play" class="df-btn df-big" data-df="play" disabled>LOADING…</button>
       <button class="df-btn" data-df="howto">HOW TO FLY</button>
+      <div class="df-gfx" role="group" aria-label="Graphics quality">
+        <span>Graphics</span>
+        <button data-gfx-pick="auto">Auto</button><button data-gfx-pick="low">Low</button><button data-gfx-pick="medium">Medium</button><button data-gfx-pick="high">High</button><button data-gfx-pick="ultra">Ultra</button>
+        <small id="df-gfx-now"></small>
+      </div>
     </div>
   </section>
   <section id="df-howto" class="df-scr" aria-label="How to Fly">
@@ -728,6 +740,7 @@
         <button data-gfx="low" onclick="setGraphics('low')">Low</button>
         <button data-gfx="medium" onclick="setGraphics('medium')">Medium</button>
         <button data-gfx="high" onclick="setGraphics('high')">High + Bloom</button>
+        <button data-gfx="ultra" onclick="setGraphics('ultra')">Ultra</button>
       </div>
     </div>
 
@@ -1082,6 +1095,11 @@
     const visuals = await createVisuals({ renderer, scene, camera, sunLight, hemiLight });
     window.skyforgeVisuals = visuals;
     window.setGraphics = (tier) => visuals.setQuality(tier);
+    // home screen Graphics choice (web edition; phones have no graphics bar): Auto = the device decides
+    document.querySelectorAll('[data-gfx-pick]').forEach((b) => {
+      b.onclick = () => (b.dataset.gfxPick === 'auto' ? visuals.setAutoQuality() : visuals.setQuality(b.dataset.gfxPick));
+    });
+    visuals.setQuality(visuals.state.quality, visuals.state.manual);   // paint the choice that is in force now
     window.setTimeOfDay = (name) => visuals.setTime(name);
 
     // ==========================================
@@ -1902,7 +1920,7 @@
       if (camera.position.y < gy) camera.position.y = gy;
       camera.lookAt(state.pos);
       terrain.update(state.pos.x, state.pos.z);
-      visuals.update(state.pos);
+      visuals.update(state.pos, state.ias);
       visuals.render();
       ctx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
       ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center';
@@ -2848,7 +2866,7 @@
         ghost: flightPathFx.ghost || null, runway: rtb.active ? rtbEnd : null });
       drawRadarMfd();
       recordFlight(dt);
-      visuals.update(state.pos);
+      visuals.update(state.pos, state.ias);
       visuals.render();
       drawAvionics();
       drawCombatAndIls();
