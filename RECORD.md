@@ -55,7 +55,15 @@ Kept up to date with each round of work. Newest round first in "Done".
   - Screens checked at 1366x768, 390x844, 844x390 and 667x375, all with no scroll except the goal list scrolling inside the career screen: home (CAREER button), career screen at Instructor Pilot, landing result with "PROMOTED: INSTRUCTOR PILOT", and dogfight result after a first win that met 10 goals.
   - No console errors. tools tests all pass.
 - Not tested: a real phone, and flying the goals by hand.
-- On Stratos staging (13-Dec-2026, user: "yes, put the pilot career (2837d06) on Stratos staging"): index.html, src/game/career.js (new), src/game/dogfight.js and src/game/landingPractice.js copied from web/ into stratos-games-site `games/saiqulmodi-skyforge/` (game.json and preview.mp4 kept); staging commit d3ea5fc6. About 40 s later the staging site served the new page (CAREER button) and the same career.js as the build. Not yet checked loading in a browser on staging.
+- On Stratos staging (13-Dec-2026, user: "yes, put the pilot career (2837d06) on Stratos staging"): index.html, src/game/career.js (new), src/game/dogfight.js and src/game/landingPractice.js copied from web/ into stratos-games-site `games/saiqulmodi-skyforge/` (game.json and preview.mp4 kept); staging commit d3ea5fc6. About 40 s later the staging site served the new page (CAREER button) and the same career.js as the build.
+- Checked on staging afterwards (13-Dec-2026, user: "check the pilot career loads on phone and desktop"), frames on https://stratos-family-staging.vercel.app/games/saiqulmodi-skyforge/ (phone frames with touch), each with its own test progress, deleted afterwards:
+  - home screen fits with no scroll at 1366x768, 390x844, 844x390 and 667x375, with the CAREER button showing "New pilot";
+  - career screen fits at all four sizes (BACK on screen, goal list scrolls inside, "Next rank: Student");
+  - a dogfight starts the career's flight; the dogfight result (ended by the test) shows the career box with 2 goals met;
+  - a landing practice smooth landing (touchdown sent through the practice's own hook) shows the career box with 2 goals met;
+  - both result screens fit with their buttons on screen at all four sizes;
+  - progress saved on the device: 4 goals, rank still New pilot (Student also needs a kill), as it should;
+  - no errors.
 
 ### Landing practice button (13-Dec-2026)
 - User: "not yet the career. First, only option 1 as a LANDING PRACTICE button: start 8 km out, lined up with a runway, so phone players can land. Test it on phone and desktop sizes, record in RECORD.md, commit and push, no staging." (Option 1 of the pilot career plan; the career itself is not built.)
