@@ -15,7 +15,7 @@ Kept up to date with each round of work. Newest round first in "Done".
 - User: "make the touch stick gentler near centre".
 - src/core/touchControls.js: the stick curve is now cubed (was squared); same 6 % dead zone, the edge still gives full deflection. Phones and tablets only (the stick is only built there); keyboard and gamepad unchanged.
 - Measured on the phone stick (web edition, 390x844 touch frame, served on 127.0.0.1 only and stopped afterwards), finger distance from centre -> control: 15 px (quarter) 0.9 % (was 4.5 %), 29 px (half) 10 % (was 22 %), 44 px (three-quarter) 41 % (was 55 %), 58 px (edge) 100 % (same); let go = 0. In a phone dogfight a half push rolled the jet a steady 18 deg/s and full stick at the full roll rate; no errors; desktop builds no stick; tools tests all pass. Feel on a real phone still for the user to try.
-- Not yet on Stratos staging.
+- On Stratos staging (13-Dec-2026, user: "yes, put the gentler touch stick (011db4c) on Stratos staging, then check it loads on phone and desktop"): web edition rebuilt; only src/core/touchControls.js differed, so only that file was copied into stratos-games-site `games/saiqulmodi-skyforge/` (game.json and preview.mp4 kept); staging commit 4f0de59c, served about 30 s later. Checked on https://stratos-family-staging.vercel.app/games/saiqulmodi-skyforge/ with desktop 1366x768 and phone 390x844 frames: home screen fits with no scroll on both; phone stick gives the new curve (quarter 0.9 %, half 10 %, three-quarter 41 %, edge 100 %, let go 0); desktop builds no stick; a dogfight round starts in the air on both; no errors.
 
 ### Landing aid on phones (13-Dec-2026)
 - User: "make phone landing easier with a landing aid".
