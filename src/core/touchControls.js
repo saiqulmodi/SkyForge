@@ -171,10 +171,12 @@ export function initTouchControls(map) {
   // Analog: the further the finger moves, the stronger the control; fine near the centre for flying straight
   const stick = window.skyforgeTouchStick = { pitch: 0, roll: 0 };
   // Small dead zone so a resting thumb gives nothing; rescaled so the edge still gives full deflection.
-  // Cubed (was squared until 13-Dec-2026, user: "make the touch stick gentler near centre"): half-way gives 12 %
-  // instead of 25 %, so small thumb moves fine-tune the nose and wings (lining up, the flare); the edge is still 100 %.
+  // Power 2.5: gentle near centre so small thumb moves fine-tune the nose and wings (lining up, the flare); the edge
+  // is still 100 %. History: squared until 13-Dec-2026 (half-way 22 %); cubed (user: "make the touch stick gentler
+  // near centre", half-way 10 %); then 2.5 (user, real phone: "the stick feels too slow near centre, make it a bit
+  // stronger at half way", half-way 15 %).
   const DEAD = 0.06;
-  const shape = (v) => { const a = Math.abs(v); if (a < DEAD) return 0; const s = (a - DEAD) / (1 - DEAD); return Math.sign(v) * s * s * s; };
+  const shape = (v) => { const a = Math.abs(v); if (a < DEAD) return 0; const s = (a - DEAD) / (1 - DEAD); return Math.sign(v) * Math.pow(s, 2.5); };
   const setDirections = (x, y) => {   // x, y: -1..1
     stick.roll = shape(x);
     stick.pitch = shape(y);

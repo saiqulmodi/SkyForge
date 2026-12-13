@@ -11,6 +11,12 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Touch stick a bit stronger at half way (13-Dec-2026)
+- User, after trying it on a real phone: "on my real phone the stick feels too slow near centre, make it a bit stronger at half way".
+- src/core/touchControls.js: the stick curve is now power 2.5 (was cubed, see the entry below; squared before that); same 6 % dead zone, edge still 100 %. Phones and tablets only; keyboard and gamepad unchanged.
+- Measured on the phone stick (web edition, 390x844 touch frame, served on 127.0.0.1 only and stopped afterwards): 15 px (quarter) 2.1 % (cubed 0.9 %, squared 4.5 %), 29 px (half) 15 % (cubed 10 %, squared 22 %), 44 px (three-quarter) 48 % (cubed 41 %, squared 55 %), 58 px (edge) 100 %; let go = 0. In a phone dogfight a half push rolled the jet a steady 25 deg/s (cubed: 18); no errors; desktop builds no stick; tools tests all pass.
+- Not yet on Stratos staging (staging still has the cubed stick, 4f0de59c).
+
 ### Touch stick gentler near centre (13-Dec-2026)
 - User: "make the touch stick gentler near centre".
 - src/core/touchControls.js: the stick curve is now cubed (was squared); same 6 % dead zone, the edge still gives full deflection. Phones and tablets only (the stick is only built there); keyboard and gamepad unchanged.
