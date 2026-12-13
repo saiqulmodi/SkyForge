@@ -65,6 +65,7 @@ Kept up to date with each round of work. Newest round first in "Done".
   - progress saved on the device: 4 goals, rank still New pilot (Student also needs a kill), as it should;
   - no errors.
 - Stratos page text (13-Dec-2026, user: "yes, mention the pilot career in the Stratos page text"): stratos-games-site `games/saiqulmodi-skyforge/game.json`: one sentence added to how_to_play, one paragraph added to description (now 479 words) and one tip added; nothing else changed. Staging commit 347cd25b, served about 40 s later. tools/build_web.py's own how_to_play got the same sentence (web/game.json is never copied to Stratos).
+- Checked on the staging page (13-Dec-2026, user: "check the page text shows on the Stratos staging page"): the site's bot rebuilt https://stratos-family-staging.vercel.app/play/skyforge/ (staging commit 18e4ca10). In Chrome the new description paragraph ("The pilot career gives you goals to fly for..."), the how-to-play sentence and the new tip all show on the page, with the landing practice text still there.
 
 ### Landing practice button (13-Dec-2026)
 - User: "not yet the career. First, only option 1 as a LANDING PRACTICE button: start 8 km out, lined up with a runway, so phone players can land. Test it on phone and desktop sizes, record in RECORD.md, commit and push, no staging." (Option 1 of the pilot career plan; the career itself is not built.)
