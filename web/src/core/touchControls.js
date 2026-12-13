@@ -63,25 +63,31 @@ const CSS = `
   #btn-sound { background-image: ${SYM.soundOff} !important; }
   #btn-sound.active { background-image: ${SYM.soundOn} !important; }
   .no-touch { display: none !important; }   /* computer-only buttons (fly-by, missile camera, replay) */
+  /* Button size --tcb: 54 px, smaller only when the game frame is too narrow to hold the left group, the fire group and
+     the stick side by side (13-Dec-2026, user: "yes, make the touch buttons fit narrow game frames"; before, below
+     554 px sideways / 374 px upright the groups overlapped). --tcp: the stick, 116 px at full size. */
+  html body { --tcb: min(54px, calc((100vw - 60px) / 9.15)); --tcp: calc(var(--tcb) * 2.148); }
   nav.tc { position: fixed; z-index: 10004; bottom: 66px; touch-action: none; user-select: none; -webkit-user-select: none;
     -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-  #tc-left { left: 8px; display: grid; gap: 6px; grid-template-columns: repeat(5, 54px); }
-  #tc-fire { right: 132px; display: none; grid-template-columns: repeat(2, 54px); gap: 6px; }
+  #tc-left { left: 8px; display: grid; gap: 6px; grid-template-columns: repeat(5, var(--tcb)); }
+  #tc-fire { right: calc(var(--tcp) + 16px); display: none; grid-template-columns: repeat(2, var(--tcb)); gap: 6px; }
   #tc-fire.show { display: grid; }
-  html body nav.tc button { width: 54px !important; height: 54px !important; padding: 0 !important; display: flex; align-items: center;
+  html body nav.tc button { width: var(--tcb) !important; height: var(--tcb) !important; padding: 0 !important; display: flex; align-items: center;
     justify-content: center; border: 1px solid #38bdf8; border-radius: 12px; color: #e2e8f0; touch-action: none;
     background: rgba(15, 23, 42, 0.55) !important; }
   html body nav.tc button.on { background: rgba(2, 132, 199, 0.9) !important; color: #fff; }
   html body #tc-fire button { border-color: #f97316; color: #fdba74; }
   html body #tc-fire button.on { background: rgba(234, 88, 12, 0.9) !important; color: #fff; }
-  #tc-pad { right: 8px; width: 116px; height: 116px; border-radius: 50%; border: 1px solid #38bdf8; color: #7dd3fc;
+  #tc-pad { right: 8px; width: var(--tcp); height: var(--tcp); border-radius: 50%; border: 1px solid #38bdf8; color: #7dd3fc;
     background: rgba(15, 23, 42, 0.45); }
   #tc-pad svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-  #tc-knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+  #tc-knob { position: absolute; left: 50%; top: 50%; width: calc(var(--tcp) * 0.4); height: calc(var(--tcp) * 0.4);
+    margin: calc(var(--tcp) * -0.2) 0 0 calc(var(--tcp) * -0.2); border-radius: 50%;
     border: 1px solid #38bdf8; background: rgba(2, 132, 199, 0.65); pointer-events: none; }
   @media (orientation: portrait) {
-    #tc-left { grid-template-columns: repeat(2, 54px); }
-    html body #tc-brake { width: 114px !important; grid-column: span 2; }
+    html body { --tcb: min(54px, calc((100vw - 42px) / 6.15)); }
+    #tc-left { grid-template-columns: repeat(2, var(--tcb)); }
+    html body #tc-brake { width: calc(var(--tcb) * 2 + 6px) !important; grid-column: span 2; }
   }
 `;
 
@@ -166,7 +172,8 @@ export function initTouchControls(map) {
   pad.innerHTML = '<svg viewBox="0 0 124 124" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     + '<path d="M54 18l8-8 8 8"/><path d="M54 106l8 8 8-8"/><path d="M18 54l-8 8 8 8"/><path d="M106 54l8 8-8 8"/></svg><span id="tc-knob"></span>';
   const knob = pad.querySelector('#tc-knob');
-  const RADIUS = 58, TRAVEL = 36;
+  // stick reach and knob travel follow the stick's size on screen (58 and 36 px at its full 116 px)
+  const RADIUS_K = 58 / 116, TRAVEL_K = 36 / 116;
   let padPointer = null;
   // Analog: the further the finger moves, the stronger the control; fine near the centre for flying straight
   const stick = window.skyforgeTouchStick = { pitch: 0, roll: 0 };
@@ -182,7 +189,7 @@ export function initTouchControls(map) {
     stick.pitch = shape(y);
   };
   const movePad = (e) => {
-    const r = pad.getBoundingClientRect();
+    const r = pad.getBoundingClientRect(), RADIUS = r.width * RADIUS_K, TRAVEL = r.width * TRAVEL_K;
     let x = (e.clientX - (r.left + r.width / 2)) / RADIUS;
     let y = (e.clientY - (r.top + r.height / 2)) / RADIUS;
     const len = Math.hypot(x, y);
