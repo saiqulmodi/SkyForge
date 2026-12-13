@@ -11,6 +11,12 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Touch stick gentler near centre (13-Dec-2026)
+- User: "make the touch stick gentler near centre".
+- src/core/touchControls.js: the stick curve is now cubed (was squared); same 6 % dead zone, the edge still gives full deflection. Phones and tablets only (the stick is only built there); keyboard and gamepad unchanged.
+- Measured on the phone stick (web edition, 390x844 touch frame, served on 127.0.0.1 only and stopped afterwards), finger distance from centre -> control: 15 px (quarter) 0.9 % (was 4.5 %), 29 px (half) 10 % (was 22 %), 44 px (three-quarter) 41 % (was 55 %), 58 px (edge) 100 % (same); let go = 0. In a phone dogfight a half push rolled the jet a steady 18 deg/s and full stick at the full roll rate; no errors; desktop builds no stick; tools tests all pass. Feel on a real phone still for the user to try.
+- Not yet on Stratos staging.
+
 ### Landing aid on phones (13-Dec-2026)
 - User: "make phone landing easier with a landing aid".
 - index.html, landingAid() (called right after the air flight step): phones only (touch play), fixed-wing, not during RTB (RTB already lands itself). In the last 15 m above a runway the jet is lined up with (within 20 deg of its line, from 300 m short of it), the aid eases the sink rate down (at most about 550 fpm at 15 m, falling to about 120 fpm at the wheels), rolls the wings level unless the pilot is rolling hard, and keeps the nose at least about 1 deg up so it never touches first. Climbing away (go-around) is never held back. A short green "LANDING AID - easing you down" message shows once per approach. Computers and the gamepad fly exactly as before; the landing rules (900 fpm, 15 deg bank, nose-first, too fast, off-runway) are unchanged.
@@ -203,7 +209,7 @@ Most useful first. "Needs the user" means it cannot be finished from this comput
 
 0. **Feel at real frame rate (needs the user): g effects, full-screen HUD, aerobatics, the RTB flare (3 stars in the 120 Hz test, 2 stars in the 1.5 FPS test browser).** The test browser runs at about 1.5 FPS, so the g build-up was checked by the test clock, not by eye.
 1. **Real phone test (needs the user).** All tests ran at phone sizes on a computer. Frame rate and feel on a real phone are unmeasured.
-2. **Easier landing on a phone.** Landing aid added 13-Dec-2026 (see Done). Still open: a gentler touch stick near centre, and a real-phone feel test.
+2. **Easier landing on a phone.** Landing aid and a gentler touch stick near centre added 13-Dec-2026 (see Done). Still open: a real-phone feel test.
 3. **Goals to fly for.** Only landing stars so far. Could add a daily route, target runs on the weapons range, and fastest-lap rings.
 4. **Ground up close and from high.** Fields and hills are procedural and look plain from high up. Better terrain colours and more villages, roads and trees would help, within phone limits.
 5. **More lifelike weapons and enemies.** Target drones on the range do not fight back. Enemy fighters with simple tactics would be the next step in the documents' roadmap.
