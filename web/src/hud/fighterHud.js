@@ -43,7 +43,7 @@ export function drawFighterHud(ctx, L, d, proj) {
   ctx.font = `bold ${font}px monospace`;
   // dark outline round every symbol so it reads on bright sky, horizon haze, sunset glow and ground (13-Dec-2026, user:
   // "I can't see the flight path clearly"); now on the glass HUD too (src/aircraft/cockpitInterior.js draws a dark copy under it)
-  if (L.outline) { ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; }
+  if (L.outline) { ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = L.blur || 4; }
 
   const P = (dir) => proj(dir);
   const line = (a, b) => { if (!a || !b) return; ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); };
@@ -66,7 +66,10 @@ export function drawFighterHud(ctx, L, d, proj) {
   // Pitch ladder: every 5 deg (10 on a phone), solid above the horizon, dashed below, ends bent towards the horizon,
   // the number at both ends. Only rungs within 40 deg of the nose are drawn.
   const step = L.compact ? 10 : 5;
-  const inner = 2.2 * DEG, outer = 7 * DEG, labelAt = 8.6 * DEG;
+  // L.ladder (cockpit glass, 13-Dec-2026): narrower rungs so the numbers fall inside the glass; before, they sat past its
+  // edge and were cut off
+  const lad = L.ladder || [2.2, 7, 8.6];
+  const inner = lad[0] * DEG, outer = lad[1] * DEG, labelAt = lad[2] * DEG;
   ctx.textBaseline = 'middle';
   for (let p = -85; p <= 85; p += step) {
     if (p === 0 || Math.abs(p - pitchDeg) > 40) continue;
@@ -322,7 +325,7 @@ export function drawPhoneFlightPathMarker(ctx, L, d, proj) {
   ctx.lineWidth = L.lw;
   ctx.lineJoin = 'round';
   ctx.globalAlpha = d.dim ? 0.7 : 1;   // dimmer at dusk, as the full HUD
-  ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4;
+  ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = L.blur || 4;
   ctx.beginPath(); ctx.rect(L.clip.x, L.clip.y, L.clip.w, L.clip.h); ctx.clip();
   flightPathMarker(ctx, L, d, proj);
   ctx.restore();
@@ -345,10 +348,12 @@ export function screenLayout(W, H, compact, color) {
 }
 
 // Layout on the combiner glass (canvas W x H)
+// 13-Dec-2026 (user: "make it more prominent and clearly visible against bright sky, haze, sunset and ground"): larger
+// numbers (font 15 -> 20 on the 512 px glass), thicker lines (2.5 -> 3.5) and a wider dark outline (blur 4 -> 7)
 export function combinerLayout(W, H, color) {
-  const font = 15;
+  const font = 20;
   return {
-    W, H, font, lw: 2.5, color, compact: false, outline: true,   // the outline shows through the dark layer under the glass symbols
+    W, H, font, lw: 3.5, blur: 7, wpnLeft: 6, ladder: [1.6, 4.5, 5.8], color, compact: false, outline: true,   // the outline shows through the dark layer under the glass symbols
     clip: { x: W * 0.2, y: font * 2.2, w: W * 0.6, h: H - font * 4.4 },
     tapeLX: W * 0.1, tapeRX: W * 0.9, tapeHalf: H * 0.24, midY: H * 0.5,
     headY: font * 1.9, mnvY: font * 4.1, bankY: H - font * 6.4, bankR: font * 3

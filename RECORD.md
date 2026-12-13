@@ -11,6 +11,19 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Cockpit view: lower panel, clearer HUD (13-Dec-2026, fighter cockpit, desktop)
+- User: "improve the cockpit view. 1. Cockpit instrument panel: move it a little lower on screen, so I see more of the sky and the view ahead. Keep the instruments readable. 2. HUD (head-up display): make it more prominent and clearly visible against bright sky, haze, sunset and ground ... 3. Phones: ... wait for my yes before changing phones." No staging.
+- Panel (src/aircraft/cockpitInterior.js, layoutFighter): the glare shield is shorter (0.3 -> 0.1 m deep) and lower (y -0.12 -> -0.153), the HUD base is lower, and the panel moved down from y -0.25 to -0.262. That is as low as it goes before the screens' bottom lines (VS, fuel flow) leave the screen. In the 1366x768 picture the top of the glare shield moved from row 590 to row 672 of 973, about 8 % more sky and view ahead. All five screens keep their size and stay fully in view.
+- HUD (fighter glass only; the chase-view HUD and the other aircraft are not changed):
+  - glass 0.16 x 0.14 -> 0.21 x 0.18 m;
+  - numbers font 15 -> 20 (about 1.7x taller on screen);
+  - lines 2.5 -> 3.5 (about 1.75x thicker on screen);
+  - dark outline blur 4 -> 7, and the dark copy under the symbols 0.6 -> 0.8 (glass.backOpacity).
+- Fixed on the way: the pitch-ladder numbers sat at 8.6 deg off centre, past the glass edge, so they were always cut off in the cockpit. On the glass the rungs now reach 4.5 deg, with the numbers at 5.8 deg (L.ladder), and the numbers show. The weapon lines (ARM / stores / flares) ran off the left edge of the glass; they are now left-aligned inside it (L.wpnLeft), and damage moved to the right side.
+- Readings on the HUD: pitch ladder, bank scale with pointer, heading tape, speed, altitude, G (with MAX), Mach, angle of attack, climb rate, flight path marker, weapon / target info. Fuel: only a flashing FUEL warning under 15 %; no amount is shown (listed for the user, not added).
+- Phones: not changed (no cockpit panels and no HUD on phones; only the flight path marker). A proposal was given to the user and is waiting for a yes.
+- Tested in Chrome (web edition, desktop 1366x768, cockpit view): before/after pictures in level flight, a 60 deg bank, a 17-20 deg climb (bright sky) and a 15-17 deg dive (ground); a dogfight (2.5 min, gun fired; this round the test pilot shot no jet, and the change touches drawing only); landing practice (SMOOTH LANDING, 3 stars, 109 fpm). No console errors; tools tests all pass; test storage removed from Chrome. Sunset and haze were not pictured separately.
+
 ### Chase camera: the jet leans into turns (13-Dec-2026, both editions)
 - User: "fix the outside (chase) camera feel. When the fighter banks or turns, the ground spins and the jet looks frozen on screen, so it doesn't feel like the jet is turning." Asked: partial bank follow, a small smooth lag in turns, cockpit view unchanged, same on phone and desktop, aiming no harder. No staging.
 - Where and why: only the chase view (C key / phone view tab). The cockpit view rolls fully with the jet by design (realistic), and the fly-by / missile cameras don't follow the bank. Before, the chase camera kept the horizon level up to about 63 deg of bank and then rolled more and more with the jet, most of the way by about 90 deg. In hard turns the jet stayed at almost the same tilt on screen while the ground turned. The look point was also fixed to the nose, so the jet never moved on screen.

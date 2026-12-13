@@ -742,7 +742,7 @@ function addCombiner(parent, mat, hud, glass, mountFrom) {
   // 13-Dec-2026 (user: "I can't see the flight path clearly"): a dark copy of the symbols (with their outline) first,
   // then the bright green added on top. Added green alone turned pale on the brighter horizon haze and sunset glow.
   const backMat = new THREE.MeshBasicMaterial({
-    map: hud.texture, color: 0x000000, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false, fog: false
+    map: hud.texture, color: 0x000000, transparent: true, opacity: glass.backOpacity || 0.6, depthWrite: false, toneMapped: false, fog: false
   });
   const back = new THREE.Mesh(new THREE.PlaneGeometry(glass.width, glass.height), backMat);
   back.position.set(glass.x, glass.y, -glass.dist - 0.001);
@@ -765,16 +765,19 @@ function addCombiner(parent, mat, hud, glass, mountFrom) {
 
 // ---------- per-airframe layouts ----------
 function layoutFighter(g, mat, mfds) {
-  const glass = { x: 0, y: -0.015, width: 0.16, height: 0.14, dist: 0.47 };
+  // 13-Dec-2026 (user: "move it a little lower on screen, so I see more of the sky and the view ahead" and a more
+  // prominent HUD): glass 0.16 x 0.14 -> 0.21 x 0.18 m, so the larger HUD numbers fit; glare shield made shorter and
+  // lowered, HUD base lowered, panel lowered as far as the screens' bottom lines allow
+  const glass = { x: 0, y: -0.02, width: 0.21, height: 0.18, dist: 0.47, backOpacity: 0.8 };   // darker copy under the symbols (others 0.6)
   addBubble(g, mat.canopyGlass, 0.47, 0.5, 1.05, -0.2, -0.05);
   addArch(g, mat.frame, 0.34, 0.37, 0.018, -0.2, -0.78, 0.5);
   addArch(g, mat.frame, 0.45, 0.48, 0.022, -0.2, 0.35);
   addStrut(g, mat.frame, [-0.45, -0.2, -0.95], [-0.45, -0.2, 0.9], 0.02);
   addStrut(g, mat.frame, [0.45, -0.2, -0.95], [0.45, -0.2, 0.9], 0.02);
-  addGlareShield(g, mat, 0.6, 0, -0.12, -0.66, 0.3);
-  addBox(g, mat.matte, 0.14, 0.03, 0.1, 0, -0.09, -0.53);
+  addGlareShield(g, mat, 0.6, 0, -0.153, -0.57, 0.1);   // was y -0.12, z -0.66, 0.3 deep
+  addBox(g, mat.matte, 0.16, 0.03, 0.1, 0, -0.125, -0.53);
   addPanel(g, mat, mfds, {
-    w: 0.62, h: 0.22, x: 0, y: -0.25, z: -0.6, tilt: -0.2,
+    w: 0.62, h: 0.22, x: 0, y: -0.262, z: -0.6, tilt: -0.2,   // was y -0.25; lower would cut the bottom of the screens
     // phase 4: radar picture and stores page join the flight, map and engine pages
     screens: [{ page: 'pfd', x: -0.248, y: 0, size: 0.115 }, { page: 'radar', x: -0.124, y: 0, size: 0.115 }, { page: 'nav', x: 0, y: 0, size: 0.115 },
       { page: 'sms', x: 0.124, y: 0, size: 0.115 }, { page: 'eng', x: 0.248, y: 0, size: 0.115 }]

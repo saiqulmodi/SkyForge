@@ -190,8 +190,10 @@ export function drawWeaponsFixed(ctx, L, w, d) {
   }
 
   // Master arm + weapon selected + what is left (left, under the angle of attack)
-  const lx = L.tapeLX, y1 = L.midY + L.tapeHalf + big * (L.compact ? 1.9 : 3.0);
-  ctx.textAlign = 'center';
+  // L.wpnLeft (cockpit glass, 13-Dec-2026): left-aligned from that x, so the larger text stays on the glass; damage goes right
+  const left = L.wpnLeft !== undefined;
+  const lx = left ? L.wpnLeft : L.tapeLX, y1 = L.midY + L.tapeHalf + big * (L.compact ? 1.9 : 3.0);
+  ctx.textAlign = left ? 'left' : 'center';
   ctx.font = `bold ${Math.round(font * 0.9)}px monospace`;
   const c = w.counts;
   ctx.fillText(`${w.arm ? 'ARM' : 'SAFE'} ${NAME[w.sel]} ${w.sel === 'GUN' ? c.GUN : c[w.sel]}`, lx, y1);
@@ -203,7 +205,8 @@ export function drawWeaponsFixed(ctx, L, w, d) {
   if (w.health !== undefined && w.health < 100) {
     ctx.fillStyle = w.health < 40 ? '#ff3b30' : '#fbbf24';
     const tags = (w.health < 60 ? ' ENG' : '') + (w.health < 40 ? ' CTRL' : '');
-    ctx.fillText(`DMG ${Math.round(100 - w.health)}%${tags}`, lx, y1 + font * (L.compact ? 1 : 3));
+    if (left) { ctx.textAlign = 'right'; ctx.fillText(`DMG ${Math.round(100 - w.health)}%${tags}`, L.W - L.wpnLeft, y1); }
+    else ctx.fillText(`DMG ${Math.round(100 - w.health)}%${tags}`, lx, y1 + font * (L.compact ? 1 : 3));
   }
   ctx.restore();
 }
