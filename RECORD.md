@@ -11,6 +11,11 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Graphics on Stratos staging (13-Dec-2026)
+- User: "Put the SkyForge "graphics" branch on staging. Mohua has passed #109."
+- `graphics` merged into `main` (fast-forward to b022ef7, no conflict); `python tools/build_web.py` (2.3 MB); web/ copied into stratos-games-site `games/saiqulmodi-skyforge/`, keeping that folder's own game.json and preview.mp4. Stratos staging commit 45aa090d.
+- Tested in Chrome before the push (same-origin frames at 1366x768 and 390x844 phone, frames on a 16 ms timer because the Chrome window was minimised): home screen fits with no scroll; Graphics choice switches Low / Medium / High / Ultra (Auto picked Medium on desktop, Low on phone); new-player bot won a full dogfight on both (desktop 112 s, score 776; phone 80 s, score 774); win screen and Play again start a fresh 0/5 round; gear up from the first 0.2 s of every round, down on the runway after it; no console errors.
+
 ### Landing gear at the dogfight air start (branch `graphics`, 13-Dec-2026)
 - User: "yes to folding the landing gear away in the air".
 - Found: in normal flight the gear already folds above 300 ft, but every dogfight round starts in the air with the gear down and folding for 2.5 s (the jet comes from the runway reset). Fix: fighter.js setGear(down) puts the gear straight up or down; the dogfight start (index.html) calls setGear(false), and the round end (back on the runway) calls setGear(true). Normal take-off / landing gear is unchanged.
