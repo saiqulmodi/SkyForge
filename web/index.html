@@ -1505,6 +1505,35 @@
       state.power = 0;
     }
 
+    // Landing aid, phones only (13-Dec-2026, user: "make phone landing easier with a landing aid"). A flare with a
+    // touch stick is hard, so in the last 15 m above a runway the jet is lined up with (within 20 deg of its line),
+    // the aid eases the sink rate down (about 550 fpm at 15 m, 120 fpm at the wheels: a SMOOTH or NORMAL landing),
+    // rolls the wings level unless the pilot is rolling hard, and keeps the nose from touching first. Climbing
+    // away (go-around) is never held back. Computers and the gamepad fly as before.
+    const AID_HEIGHT_M = 15;
+    let aidCued = false;
+    function landingAid(dt, rollIn) {
+      if (!touchPlay || profile.rotorcraft || state.onGround || rtb.active) return;
+      const h = state.pos.y - (terrain.groundY(state.pos.x, state.pos.z) + profile.groundHeight);
+      if (h > AID_HEIGHT_M * 2) aidCued = false;   // a new approach cues again
+      if (h > AID_HEIGHT_M || h < 0 || state.vel.y >= 0) return;
+      const hx = -Math.sin(state.rot.y), hz = -Math.cos(state.rot.y);   // nose direction on the ground
+      const rw = airports.runways.find((r) => {
+        const dx = state.pos.x - r.cx, dz = state.pos.z - r.cz;
+        const along = dx * r.ux + dz * r.uz, cross = -dx * r.uz + dz * r.ux;
+        return Math.abs(along) < r.length / 2 + 300 && Math.abs(cross) < r.halfWidth + 15
+          && Math.abs(hx * r.ux + hz * r.uz) > Math.cos(20 * Math.PI / 180);
+      });
+      if (!rw) return;
+      const k = 1 - Math.exp(-3 * dt);
+      const maxSink = 0.6 + h * 0.15;   // m/s allowed at this height
+      if (state.vel.y < -maxSink) state.vel.y += (-maxSink - state.vel.y) * k;
+      if (Math.abs(rollIn) < 0.5) state.rot.z *= Math.exp(-2.5 * dt);
+      const noseMin = 0.02;   // about 1 deg nose up
+      if (state.rot.x < noseMin) state.rot.x += (noseMin - state.rot.x) * k;
+      if (!aidCued) { aidCued = true; flightMsg('LANDING AID - easing you down', '#4ade80', 2500); }
+    }
+
     // Rates a touchdown: sink rate, attitude, and whether the wheels are on a runway
     function onTouchdown(sinkMs) {
       if (landing.airTime < 1.5) { landing.airTime = 0; return; } // just a skip at lift-off
@@ -2543,6 +2572,7 @@
           dragAdd: currentAircraft === 'fighter' ? weapons.loadout.dragAdd() : 0,
           rollScale: currentAircraft === 'fighter' ? weapons.loadout.rollScale() : 1
         }, profile, currentAircraft, dt);
+        landingAid(dt, rIn);   // phones only: eases the last 15 m onto a runway
         // Human limit: holding more g than the pilot tolerates narrows the view, then blacks it out.
         // The fighter's pilot has the time-based model (src/physics/pilotG.js), stepped below every frame.
         if (currentAircraft !== 'fighter') {

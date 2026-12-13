@@ -11,6 +11,12 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Landing aid on phones (13-Dec-2026)
+- User: "make phone landing easier with a landing aid".
+- index.html, landingAid() (called right after the air flight step): phones only (touch play), fixed-wing, not during RTB (RTB already lands itself). In the last 15 m above a runway the jet is lined up with (within 20 deg of its line, from 300 m short of it), the aid eases the sink rate down (at most about 550 fpm at 15 m, falling to about 120 fpm at the wheels), rolls the wings level unless the pilot is rolling hard, and keeps the nose at least about 1 deg up so it never touches first. Climbing away (go-around) is never held back. A short green "LANDING AID - easing you down" message shows once per approach. Computers and the gamepad fly exactly as before; the landing rules (900 fpm, 15 deg bank, nose-first, too fast, off-runway) are unchanged.
+- Tested in Chrome on the web edition (served on 127.0.0.1 only, stopped afterwards), desktop 1366x768 and phone 390x844 frames side by side, jet put 14 m above VOBL 09L sinking 1,180 fpm with 10 deg bank and the nose 2 deg down, 30 % power: desktop CRASH HARD LANDING 918 FPM (as before); phone LANDING AID message, wings level, SMOOTH LANDING 228 FPM, 778 m past the threshold. Phone over open ground 3 km short and 400 m to the side: no aid, CRASH HARD LANDING 932 FPM. Dogfight round starts on both afterwards; no console errors; tools/test_flight_model, test_threats, test_weapons all pass. The test browser ran at about 1 FPS, so the feel at a real phone's frame rate is still for the user to try.
+- Not yet on Stratos staging.
+
 ### Both flight path fixes on Stratos staging, checked (13-Dec-2026)
 - User: "yes, rebuild the web edition and put both flight path fixes (c5376f7 and c839124) on Stratos staging, then check it loads on phone and desktop".
 - `python tools/build_web.py` (2.3 MB). The fresh web/ matched stratos-games-site `games/saiqulmodi-skyforge/` file for file, apart from that folder's own game.json and preview.mp4, which are kept on purpose. Both fixes had already gone to staging in the earlier session (staging commits 43e5dc80 "flight path easier to see" and 1dc05845 "flight path marker on phones"), so nothing new was copied or pushed to stratos-games-site.
@@ -197,7 +203,7 @@ Most useful first. "Needs the user" means it cannot be finished from this comput
 
 0. **Feel at real frame rate (needs the user): g effects, full-screen HUD, aerobatics, the RTB flare (3 stars in the 120 Hz test, 2 stars in the 1.5 FPS test browser).** The test browser runs at about 1.5 FPS, so the g build-up was checked by the test clock, not by eye.
 1. **Real phone test (needs the user).** All tests ran at phone sizes on a computer. Frame rate and feel on a real phone are unmeasured.
-2. **Easier landing on a phone.** A flare with a touch stick may be hard. Options: a landing aid that eases the sink rate near the runway, or a gentler stick near centre.
+2. **Easier landing on a phone.** Landing aid added 13-Dec-2026 (see Done). Still open: a gentler touch stick near centre, and a real-phone feel test.
 3. **Goals to fly for.** Only landing stars so far. Could add a daily route, target runs on the weapons range, and fastest-lap rings.
 4. **Ground up close and from high.** Fields and hills are procedural and look plain from high up. Better terrain colours and more villages, roads and trees would help, within phone limits.
 5. **More lifelike weapons and enemies.** Target drones on the range do not fight back. Enemy fighters with simple tactics would be the next step in the documents' roadmap.
