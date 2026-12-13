@@ -11,6 +11,7 @@
 //   bandits() -> enemy jets (threats.js records: position, isDestroyed)
 //   placeNext(t)                   puts a shot-down jet's next patrol ahead of the player
 //   reload()                       both missile pairs back on the rails
+//   onEnd({ won, kills, fuel, hp, score })   optional: the result screen is being drawn (pilot career, src/game/career.js)
 // }
 
 export const DF_GOAL = 5;
@@ -69,6 +70,7 @@ export function initDogfight(ctx) {
       $('df-end-rows').innerHTML =
         `<tr><td>Jets shot down</td><td>${df.kills} of ${DF_GOAL} × 100</td><td>${jets}</td></tr>` +
         (won ? `<tr><td>Fuel left bonus</td><td>${fuel}% × 2</td><td>${fuelB}</td></tr><tr><td>Aircraft health bonus</td><td>${hp}%</td><td>${hpB}</td></tr>` : '');
+      if (ctx.onEnd) ctx.onEnd({ won, kills: df.kills, fuel, hp, score });   // pilot career: goals, promotion, debrief (13-Dec-2026)
       show(end, true);
     }, won ? 1500 : 2500);
   }

@@ -457,6 +457,42 @@
   #lp-bar .df-row1 { font-weight: 700; color: #fff; } #lp-bar .df-row1 span { color: #7dd3fc; } #lp-bar b { color: #fff; }
   #lp-bar b.df-low { color: #f87171; } #lp-bar b.df-ok { color: #4ade80; }
   #lp-end-title { font-size: clamp(26px, 8vw, 42px); margin: 0 0 6px; }
+  /* home: LANDING PRACTICE across, HOW TO FLY and CAREER under it (pilot career, 13-Dec-2026) */
+  .df-row3 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; max-width: 360px; margin: 0 auto; }
+  .df-row3 .df-btn { margin: 0 0 12px; max-width: none; }
+  .df-row3 .df-lp { grid-column: 1 / -1; }
+  html body .df-row3 .df-btn:not(.df-lp) { font-size: 18px !important; padding: 10px 6px !important; }
+  .cr-home-rank { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 2px; font: 600 12px system-ui, sans-serif;
+    letter-spacing: 0; color: #fde047; white-space: nowrap; }
+  /* pilot career screen: rank on top, the ranks and goals scroll inside, BACK always visible */
+  #cr-scr .cr-box { display: flex; flex-direction: column; max-height: 100%; min-height: 0; max-width: 620px; text-align: left; gap: 8px; }
+  #cr-scr h2 { margin: 0; text-align: center; font-size: 26px; color: #fff; }
+  #cr-now { display: flex; align-items: center; gap: 10px; justify-content: center; }
+  #cr-now b { display: block; font-size: 20px; color: #fde047; } #cr-now small { color: #94a3b8; font-size: 13px; }
+  #cr-best { text-align: center; font-size: 12px; color: #94a3b8; min-height: 1em; }
+  #cr-list { flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding-right: 4px; }
+  .cr-rank { margin: 0 0 8px; padding: 8px 10px; border-radius: 12px; border: 1px solid #1e3a5f; background: rgba(15, 23, 42, .75); }
+  .cr-rank h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 16px; color: #fff; }
+  .cr-rank h3 i { margin-left: auto; font-style: normal; font-size: 12px; color: #4ade80; }
+  .cr-rank.cr-next { border-color: #fde047; } .cr-rank.cr-next h3 i { color: #fde047; }
+  .cr-rank.cr-later { opacity: .55; }
+  .cr-rank p { margin: 0 0 4px; font-size: 12px; color: #94a3b8; }
+  .cr-rank ul { list-style: none; margin: 0; padding: 0; } .cr-rank li { display: flex; gap: 6px; font-size: 14px; padding: 2px 0; }
+  .cr-rank li span { flex: 0 0 1.1em; color: #64748b; } .cr-rank li.cr-tick span { color: #4ade80; } .cr-rank li em { margin-left: auto; padding-left: 6px; color: #fde047; font-style: normal; white-space: nowrap; }
+  html body #cr-scr .df-btn { flex: 0 0 auto; margin-bottom: 0; }
+  /* goal met banner (top centre, under the bars) */
+  #cr-toast { display: none; }
+  body.df #cr-toast.df-show { display: block; position: fixed; z-index: 10006; top: calc(56px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+    max-width: calc(100vw - 16px); box-sizing: border-box; padding: 6px 14px; border-radius: 10px; border: 1px solid #fde047; background: rgba(6, 12, 18, .9);
+    color: #fde047; font: 700 13px/1.3 system-ui, sans-serif; text-align: center; pointer-events: none; }
+  /* result screens: rank, promotion, goals met, debrief */
+  .cr-end { max-width: 520px; margin: 0 auto 12px; font-size: 14px; text-align: left; }
+  .cr-end ul { margin: 2px 0 6px; padding-left: 18px; }
+  .cr-end-rank { display: flex; align-items: center; justify-content: center; gap: 6px; color: #fde047; font-weight: 700; }
+  .cr-promo { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px auto; padding: 6px 10px; border: 2px solid #fde047; border-radius: 12px;
+    background: rgba(253, 224, 71, .12); } .cr-promo b { color: #fde047; font-size: 18px; }
+  .cr-met b, .cr-debrief b { font-size: 13px; } .cr-met b { color: #fde047; }
+  .cr-debrief { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .cr-good { color: #4ade80; } .cr-work { color: #fdba74; }
   #lp-end-why { margin: 0 0 14px; font-size: 18px; }
   /* phones: short words under the flight buttons (only the web edition) */
   body.df nav.tc button { flex-direction: column; gap: 1px; }
@@ -466,17 +502,36 @@
   /* while a screen is up, the game's own buttons stay hidden under it */
   body.df:has(.df-scr.df-show) nav.tc, body.df:has(.df-scr.df-show) #mission-btn { visibility: hidden; }
   /* phones held sideways: everything on the home screen fits without scrolling */
+  /* result screens with the pilot career box (13-Dec-2026): wide screens put the career box beside the result, narrow tall
+     phones get tighter spacing, so the buttons stay on screen (short screens: see the max-height 520px block) */
+  @media (min-width: 900px) {
+    #df-end .df-box, #lp-end .df-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; max-width: 980px; align-items: start; }
+    #df-end .df-box > *, #lp-end .df-box > * { grid-column: 1; }
+    #df-end .df-box > .cr-end, #lp-end .df-box > .cr-end { grid-column: 2; grid-row: 1 / span 9; margin: 0; max-height: calc(100vh - 24px); overflow-y: auto; } }
+  @media (max-width: 899px) and (min-height: 521px) {
+    #df-end-why, #lp-end-why { margin-bottom: 6px; } #df-end .df-rows, #lp-end .df-rows { margin: 4px auto 8px; } .cr-end { font-size: 13px; margin-bottom: 8px; } .cr-end ul { margin: 0 0 4px; } }
   @media (max-height: 520px) { .df-scr h1 { font-size: 30px; margin: 0; } .df-hero { width: 70px; } .df-sub { margin-bottom: 8px; }
     .df-goal { margin-bottom: 10px; padding: 8px 12px; font-size: 17px; } .df-btn { margin-bottom: 8px; }
     html body .df-scr .df-btn.df-big { padding: 10px !important; font-size: 24px !important; } html body .df-scr .df-btn { padding: 10px !important; font-size: 18px !important; }
     html body .df-scr .df-btn.df-ghost { padding: 7px !important; font-size: 16px !important; }
-    /* landing practice (13-Dec-2026): LANDING PRACTICE and HOW TO FLY side by side, so the home screen still fits */
-    #df-home .df-box { display: flex; flex-wrap: wrap; justify-content: center; } #df-home .df-box > * { flex: 0 0 100%; } #df-home .df-box > .df-hero { flex: 0 0 auto; }
-    #df-home .df-box > .df-btn:not(.df-big) { flex: 0 0 calc(50% - 6px); max-width: 220px; margin: 0 3px 8px; white-space: nowrap; }
-    html body #df-home .df-btn:not(.df-big) { font-size: 15px !important; white-space: nowrap !important; }
+    /* LANDING PRACTICE, HOW TO FLY and CAREER in one row (landing practice and pilot career, 13-Dec-2026), so the home screen still fits */
+    #df-home .df-row3 { grid-template-columns: 1.3fr 1fr 1fr; max-width: 560px; } #df-home .df-row3 .df-lp { grid-column: auto; }
+    #df-home .df-row3 .df-btn { margin-bottom: 8px; }
+    html body #df-home .df-row3 .df-btn { font-size: 14px !important; padding: 6px 4px !important; white-space: nowrap !important; }
+    #df-home .cr-home-rank { display: inline-flex; vertical-align: middle; margin: 0 0 0 4px; font-size: 0; }   /* badge only, beside the word */
+    .cr-box { gap: 2px; } #cr-scr h2 { font-size: 20px; margin: 0; } .cr-end { font-size: 12px; margin: 0 auto 6px; } .cr-end ul { margin: 0; }
+    .cr-promo { padding: 2px 8px; margin: 2px auto; } .cr-promo b { font-size: 15px; }
     #df-home .df-sub { margin-bottom: 4px; } #df-home .df-goal { margin-bottom: 6px; } #df-home .df-gfx { margin-top: 2px; }
     #lp-end-title { font-size: 26px; margin: 0; } #lp-end-why { margin: 0 0 4px; font-size: 16px; }
-    #df-end-title { font-size: 28px; margin: 0; } #df-end-why { margin: 0 0 4px; font-size: 16px; } .df-score b { font-size: 34px; } .df-rows { margin: 2px auto 8px; } }
+    #df-end-title { font-size: 28px; margin: 0; } #df-end-why { margin: 0 0 4px; font-size: 16px; } .df-score b { font-size: 34px; } .df-rows { margin: 2px auto 8px; }
+    /* result screens with the pilot career box (13-Dec-2026): two columns, so the buttons stay on screen; result and buttons on the left, career on the right */
+    #df-end .df-box, #lp-end .df-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; max-width: 820px; align-items: start; }
+    #df-end .df-box > *, #lp-end .df-box > * { grid-column: 1; }
+    #df-end .df-box > .cr-end, #lp-end .df-box > .cr-end { grid-column: 2; grid-row: 1 / span 9; margin: 0; max-height: calc(100vh - 16px); overflow-y: auto; }
+    #df-end .df-rows, #lp-end .df-rows { font-size: 12px; margin: 2px auto 6px; } #df-end .df-rows td, #lp-end .df-rows td { padding: 1px 4px; }
+    #lp-end-title, #df-end-title { font-size: 22px; white-space: nowrap; } #lp-end-why, #df-end-why { font-size: 14px; } .df-score b { font-size: 28px; }
+    html body #df-end .df-btn, html body #lp-end .df-btn { padding: 6px !important; font-size: 16px !important; margin-bottom: 5px; }
+    html body #df-end .df-btn.df-big, html body #lp-end .df-btn.df-big { font-size: 20px !important; } }
 </style>
 <script>
   // ◀ ▶ beside the control deck: slide one screen of panels; each arrow dims at its end; same height as the deck
@@ -607,8 +662,11 @@
       <p class="df-sub">Fighter jet over real South India</p>
       <div class="df-goal">Shoot down 5 enemy jets before your fuel runs out.<small>You start in the air. Win 100 points for every jet.</small></div>
       <button id="df-play" class="df-btn df-big" data-df="play" disabled>LOADING…</button>
-      <button class="df-btn" data-lp="start" disabled>LANDING PRACTICE</button>
-      <button class="df-btn" data-df="howto">HOW TO FLY</button>
+      <div class="df-row3">
+        <button class="df-btn df-lp" data-lp="start" disabled>LANDING PRACTICE</button>
+        <button class="df-btn" data-df="howto">HOW TO FLY</button>
+        <button class="df-btn df-cr" data-cr="open">CAREER<small id="cr-home-rank" class="cr-home-rank"></small></button>
+      </div>
       <div class="df-gfx" role="group" aria-label="Graphics quality">
         <span>Graphics</span>
         <button data-gfx-pick="auto">Auto</button><button data-gfx-pick="low">Low</button><button data-gfx-pick="medium">Medium</button><button data-gfx-pick="high">High</button><button data-gfx-pick="ultra">Ultra</button>
@@ -656,6 +714,7 @@
       <p id="df-end-why"></p>
       <div class="df-score">SCORE<b id="df-end-score">0</b></div>
       <table class="df-rows"><tbody id="df-end-rows"></tbody></table>
+      <div class="cr-end" id="df-end-cr"></div>
       <button class="df-btn df-big" data-df="play">PLAY AGAIN</button>
       <button class="df-btn df-ghost" data-df="howto">HOW TO FLY</button>
       <button class="df-btn df-ghost" data-df="home">HOME</button>
@@ -672,11 +731,23 @@
       <h2 id="lp-end-title">LANDED</h2>
       <p id="lp-end-why"></p>
       <table class="df-rows"><tbody id="lp-end-rows"></tbody></table>
+      <div class="cr-end" id="lp-end-cr"></div>
       <button class="df-btn df-big" data-lp="start">TRY AGAIN</button>
       <button class="df-btn" data-df="play">PLAY DOGFIGHT</button>
       <button class="df-btn df-ghost" data-lp="home">HOME</button>
     </div>
   </section>
+  <!-- Pilot career (13-Dec-2026, src/game/career.js): career screen and the goal-met banner -->
+  <section id="cr-scr" class="df-scr" aria-label="Pilot career">
+    <div class="df-box cr-box">
+      <h2>Pilot career</h2>
+      <div id="cr-now"></div>
+      <div id="cr-best"></div>
+      <div id="cr-list"></div>
+      <button class="df-btn df-ghost" data-cr="back">BACK</button>
+    </div>
+  </section>
+  <div id="cr-toast" aria-live="polite"></div>
   <div id="lp-bar" aria-live="polite">
     <div class="df-row1">🛬 Landing practice &nbsp;·&nbsp; <span id="lp-bar-rwy"></span></div>
     <div>Runway <b id="lp-bar-dist"></b> &nbsp;·&nbsp; Height <b id="lp-bar-alt"></b> &nbsp;·&nbsp; Sink <b id="lp-bar-sink"></b></div>
@@ -830,6 +901,7 @@
     import { ThreatManager } from './src/combat/threats.js';
     import { initDogfight } from './src/game/dogfight.js';
     import { initLandingPractice } from './src/game/landingPractice.js';
+    import { initCareer } from './src/game/career.js';
     import { DamageModel } from './src/combat/damage.js';
     // Altitude above sea level in feet (world y = 0 is VOBL at 915 m / 3,002 ft)
     const amslFt = (y) => (y - SEA_LEVEL_Y) * 3.28084;
@@ -1195,6 +1267,7 @@
         flightMsg(`SPLASH - ${t.id} DESTROYED`, '#f97316', 3500);
         // graphics step 4: a jet shot down in the air falls away on fire (src/fx/wreckFx.js)
         try { if (t.velocity && t.velocity.length() > 30) wreckFx.start(t); } catch (e) { console.warn('[wreckFx]', e); }   // never blocks the kill count
+        if (career && dogfight && dogfight.active && t.kind === 'bandit') career.onKill(t.lastHitBy);   // GUN / IR / RDR
         if (dogfight && t.kind === 'bandit') dogfight.onKill(t);
       }
     });
@@ -1213,6 +1286,7 @@
     // Phase 5: the player's damage, and the targets that fight back (src/combat/threats.js), switched by [H]
     const damage = new DamageModel();
     let threatsOn = false;
+    let career = null;     // web edition: pilot career (src/game/career.js), set up next to the dogfight
     let practice = null;   // web edition: landing practice (src/game/landingPractice.js), set up next to the dogfight
     let dogfight = null;   // web edition: the 5-jet dogfight mission (src/game/dogfight.js), set up at the end of this script
     let lastHitMsg = '';
@@ -1431,6 +1505,7 @@
       else if (groundAheadFt > altFt - 300 && !nearRunway) warn = ['TERRAIN AHEAD - CLIMB', `ground ahead ${Math.round(groundAheadFt).toLocaleString('en-IN')} FT: climb now`];
       else if (!profile.rotorcraft && state.ias < profile.stallKt * 1.08 && aglFt > 50) warn = ['STALL - NOSE DOWN + POWER', `${Math.round(state.ias)} KT, stall ${profile.stallKt} KT`];
       else if (bankDeg > 60) warn = ['BANK ANGLE - ROLL LEVEL', `${Math.round(bankDeg)} DEG bank`];
+      if (warn && career && warn[0] === 'TERRAIN - PULL UP') career.onTerrain();
       if (warn) {
         cueEl.className = 'warn';
         cueEl.style.color = CUE.red; cueEl.style.borderColor = CUE.red;
@@ -1518,6 +1593,7 @@
 
     function crash(reason) {
       if (landing.crashResetAt) return;
+      if (career) career.onCrash(reason);
       if (dogfight) dogfight.onCrash(reason);
       if (practice) practice.onCrash(reason);
       flightMsg(`CRASH: ${reason} - PILOT EJECTED. New start at ${activeEnd.icao} RWY ${activeEnd.ident} in 10 s`, '#ef4444', 6000);
@@ -2130,6 +2206,7 @@
     }
     function handleWeaponEvent(e) {
       if (e.owner === 'enemy') { enemyWeaponEvent(e); return; }
+      if (e.type === 'launch' && career) career.onShot();
       if (e.type === 'launch') { audio.playLaunch(); flightMsg(`${e.kind === 'IR' ? 'FOX 2' : 'FOX 3'} - ${e.target.id} | ${weapons.loadout.count(e.kind)} LEFT`, '#f97316', 2500); }
       else if (e.type === 'release') { audio.playRelease(); flightMsg(`PICKLE - BOMB AWAY | ${weapons.loadout.count('BOMB')} LEFT`, '#f97316', 2500); }
       else if (e.type === 'pitbull') weaponMsg('PITBULL');
@@ -2142,6 +2219,13 @@
     // enemy missiles: launch warning, hit (damage), defeated
     function enemyWeaponEvent(e) {
       const who = e.launcher ? e.launcher.id : 'ENEMY';
+      // pilot career: enemy missiles are only ever fired at the player; a missile pulled away by a flare reports the
+      // flare as its target when it misses, so every enemy miss counts as a missile beaten
+      if (career) {
+        if (e.type === 'launch' && e.target === ownTarget) career.onEnemyMissile();
+        else if (e.type === 'miss') career.onBeaten();
+        else if (e.type === 'impact' && e.target === ownTarget) career.onHit();
+      }
       if (e.type === 'launch') flightMsg(`MISSILE LAUNCH - ${who} (${e.kind === 'SAM' ? 'radar: CHAFF [I]' : 'heat: FLARES [U]'} + BREAK TURN)`, '#ef4444', 4000);
       else if (e.type === 'impact' && e.target === ownTarget) {
         audio.playBlast(60);
@@ -2843,6 +2927,7 @@
       gLoad += (rawG - gLoad) * Math.min(1, dt / 0.3);
       if (currentAircraft === 'fighter') {
         pilotVis = stepPilotG(pilotG, state.onGround || crashFx.active ? 1 : state.loadG, dt);
+        if (career) career.sample({ g: state.onGround || crashFx.active ? 1 : state.loadG, black: pilotVis.black >= 0.99, gloc: pilotVis.gloc });
         state.gStress = pilotVis.controlsLost ? 1 : Math.min(0.99, pilotG.stress);
         const strain = state.onGround || pilotVis.gloc ? 0 : Math.max(0, Math.min(1, (state.loadG - 5.5) / 3.5));
         audio.setStrain(strain);
@@ -3034,6 +3119,8 @@
         const b = document.getElementById('btn-threats');
         if (b) { b.textContent = on ? 'THREATS ON [H]' : 'THREATS OFF [H]'; b.classList.toggle('active', on); }
       };
+      // Pilot career (13-Dec-2026): ranks and goals over dogfight rounds and landing practice, kept in this browser only
+      career = initCareer({ muted: () => audio.muted, fuelPct: () => cockpit.fuelKg / DF_FUEL_KG * 100 });
       dogfight = initDogfight({
         touch: touchPlay,
         start() {
@@ -3059,7 +3146,9 @@
           updateWeaponButtons();
           setThreats(true);
           flightStart();
+          career.begin('dogfight');
         },
+        onEnd: (r) => career.end(r, 'df-end-cr'),
         stop(won, score) {
           if (won) flightEnd(true, { mission: 'dogfight', score });
           setThreats(false);
@@ -3087,7 +3176,9 @@
           resetToThreshold();   // fresh fighter: full tanks, no damage
           window.startApproach();
           if (aircraft && aircraft.setGear) aircraft.setGear(false);   // air start: gear up, not folding; it comes down by itself below 300 ft
+          career.begin('practice');
         },
+        onEnd: (r) => career.end(r, 'lp-end-cr'),
         stop() {
           resetToThreshold();
           if (aircraft && aircraft.setGear) aircraft.setGear(true);

@@ -11,6 +11,51 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Pilot career (13-Dec-2026, web edition, not on Stratos)
+- User: "yes, start building the pilot career plan,before you finish: apply these changes to the career plan: merge ranks 4 and 5 into "Flight Lead (solo)"; change "Score 780" to a score the computer pilot actually reaches in your tests; change "5 kills from 5 missiles" to "5 kills from 6 missiles"; drop the bomb goal until a range run mode exists; landing goals use the LANDING PRACTICE button. No to options 2 and 3. Test that each rank can really be earned, phone and desktop, upright and sideways. No staging."
+- Six ranks, 25 goals (src/game/career.js):
+  - **Student:** first kill; a round without flying into the ground; a round with no blackout; a 2-star landing in Landing practice.
+  - **Wingman:** win a dogfight; beat 3 enemy missiles in one round; a smooth (3-star) landing in Landing practice; win without the fuel going below 20 %.
+  - **Combat Mission Ready:** win with 70 % fuel or more; win with no damage; win without passing out; 3 landings in a row with 2+ stars in Landing practice.
+  - **Flight Lead (solo):** ranks 4 and 5 merged, as asked. The note on the career screen says the game has no wingmen yet. Goals: win under 2:30; 5 kills with 7 missiles or fewer; win with no TERRAIN warning; pull 7 g without a blackout; win 3 in a row; score 765 or more; beat 4 enemy missiles in one round with no hits.
+  - **Weapons School Graduate:** 5 kills from 6 missiles or fewer (as asked); a gun kill; win under 2:00 with 80 % fuel or more.
+  - **Instructor Pilot:** 10 smooth landings in total and no crash in the last 10 flights; win 5 in a row; every earlier goal.
+- Choices and changes to the plan:
+  - No bomb goal, as asked.
+  - All landing goals count only in Landing practice, as asked.
+  - "Score 765": the computer pilot scored 766-776 in the recorded test wins, and 731-774 in this round of tests (768, 770, 772, 774 among them).
+  - **Not in the plan (changed after testing):** the Flight Lead missile goal was "beat 5 enemy missiles in one round and take no hits". In about 15 test rounds the best was 4 of 4, never 5, so it is now 4. A round has 2 jets with 2 missiles each; a 5th missile needs a kill first, while the auto-flares (30) run low.
+- Shown in the game:
+  - Home: a CAREER button with the rank. On short screens it shows the badge only.
+  - Career screen: rank badge (one chevron per rank, a star for Instructor Pilot), best score / fastest win / softest landing, and every rank's goals with ticks and progress ("2/3"). The list scrolls inside the screen and opens at the next rank.
+  - In flight: a yellow "GOAL MET" banner with a chime for the first kill, a gun kill and the 3rd missile beaten.
+  - After every dogfight and every landing practice:
+    - rank badge and "PROMOTED: ..." when a rank is completed;
+    - goals met (the first 3, then "+ N more (see CAREER)");
+    - a short debrief from the real numbers: up to 3 "went well" and 2 "to work on" items.
+- Saved on the device only: localStorage key `skyforge.career`, in try/catch. No account, no personal data, nothing sent anywhere.
+- Hooks in index.html:
+  - kills (with GUN / IR / RDR), missile launches, enemy missiles (launch / miss / hit);
+  - crash reason, pilot g (blackout, G-LOC), TERRAIN warning;
+  - dogfight.js and landingPractice.js call onEnd(result).
+- Fixed while testing: an enemy missile pulled away by a flare reports the flare as its target when it misses. Every enemy-missile miss now counts as beaten, because enemy missiles are only fired at the player.
+- Layout:
+  - Result screens put the career box beside the result on wide screens (900 px and up) and short screens (520 px high or less).
+  - Tall phones get tighter spacing.
+  - Short screens get a one-line title and smaller buttons.
+  - So the buttons stay on screen.
+- Tested in Chrome on the web edition (served on 127.0.0.1 only, stopped afterwards).
+  - A test pilot script (outside the repo) flew real rounds with the same stick input the touch stick gives, plus F and Space. Phone frame 390x844 with touch, and desktop frame 1366x768, each with its own saved career.
+  - Every rank was earned on both, up to **Instructor Pilot, all 25 goals**.
+  - Desktop: 5 wins in a row (731-774); a gun kill; 4 of 4 missiles beaten, round played to the end; 10+ smooth landings without the landing aid (best 108 fpm).
+  - Phone: smooth landings with the landing aid; win streak 5; a gun kill; 4 of 4 missiles beaten.
+  - Two test shortcuts:
+    - In the phone missile round, the test ended the round right after the 4th missile was beaten, to save time. The desktop round was played to the end.
+    - A few stuck test rounds were ended early as losses.
+  - Screens checked at 1366x768, 390x844, 844x390 and 667x375, all with no scroll except the goal list scrolling inside the career screen: home (CAREER button), career screen at Instructor Pilot, landing result with "PROMOTED: INSTRUCTOR PILOT", and dogfight result after a first win that met 10 goals.
+  - No console errors. tools tests all pass.
+- Not tested: a real phone, and flying the goals by hand.
+
 ### Landing practice button (13-Dec-2026)
 - User: "not yet the career. First, only option 1 as a LANDING PRACTICE button: start 8 km out, lined up with a runway, so phone players can land. Test it on phone and desktop sizes, record in RECORD.md, commit and push, no staging." (Option 1 of the pilot career plan; the career itself is not built.)
 - Web edition home screen: a LANDING PRACTICE button under PLAY. It starts a fresh fighter (full tanks, no damage, enemy jets off) on an 8 km final on a 3 deg glide path, lined up with the active runway (VOBL 09L), at the fighter's approach speed (160 kt), using the game's own startApproach(). The gear starts up, as in the dogfight air start, and comes down by itself below 300 ft. Phones also get the landing aid (13-Dec-2026) in the last 15 m.
@@ -229,7 +274,7 @@ Most useful first. "Needs the user" means it cannot be finished from this comput
 0. **Feel at real frame rate (needs the user): g effects, full-screen HUD, aerobatics, the RTB flare (3 stars in the 120 Hz test, 2 stars in the 1.5 FPS test browser).** The test browser runs at about 1.5 FPS, so the g build-up was checked by the test clock, not by eye.
 1. **Real phone test (needs the user).** All tests ran at phone sizes on a computer. Frame rate and feel on a real phone are unmeasured.
 2. **Easier landing on a phone.** Landing aid and a gentler touch stick near centre added 13-Dec-2026 (see Done). Still open: a real-phone feel test.
-3. **Goals to fly for.** Only landing stars so far. Could add a daily route, target runs on the weapons range, and fastest-lap rings.
+3. **Goals to fly for.** Pilot career added 13-Dec-2026 (see Done; web edition, not on Stratos yet). Still open: a range run mode (the bomb goal waits for it), a daily route, fastest-lap rings.
 4. **Ground up close and from high.** Fields and hills are procedural and look plain from high up. Better terrain colours and more villages, roads and trees would help, within phone limits.
 5. **More lifelike weapons and enemies.** Target drones on the range do not fight back. Enemy fighters with simple tactics would be the next step in the documents' roadmap.
 6. **Sound.** Engine, boom and warnings are synthesised. Recorded sounds would be richer but add download size.
