@@ -17,11 +17,25 @@ const COLORS = {
   highG: new THREE.Color(1.0, 0.16, 0.1)
 };
 
+// Future-path dot (13-Dec-2026): bright green centre with a dark rim, so it reads on any background
+function dotTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const g = c.getContext('2d');
+  g.beginPath(); g.arc(16, 16, 15, 0, Math.PI * 2); g.fillStyle = 'rgba(0, 20, 12, 0.8)'; g.fill();
+  g.beginPath(); g.arc(16, 16, 12, 0, Math.PI * 2); g.fillStyle = '#8dffbc'; g.fill();
+  g.beginPath(); g.arc(15, 15, 5, 0, Math.PI * 2); g.fillStyle = 'rgba(235, 255, 244, 0.95)'; g.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 // A strip of quads through sample points, newest first, turned to face the camera every frame
 class Ribbon {
-  constructor(scene, count, { blending, life, width, alpha }) {
+  // edge (optional, 13-Dec-2026): a wider dark strip drawn under the coloured one, { rgb: [r, g, b], extra: m, alpha },
+  // so the ribbon keeps a dark outline on bright sky and horizon haze
+  constructor(scene, count, { blending, life, width, alpha, edge }) {
     this.n = count;
-    this.life = life; this.width = width; this.alpha = alpha;
+    this.life = life; this.width = width; this.alpha = alpha; this.edge = edge || null;
     this.center = new Float32Array(count * 3);
     this.tangent = new Float32Array(count * 3);
     this.rgb = new Float32Array(count * 3);
@@ -36,11 +50,27 @@ class Ribbon {
     for (let i = 0; i < count - 1; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     geo.setIndex(idx);
     this.mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
-      vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending, toneMapped: false
+      vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending, toneMapped: false, fog: false
     }));
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
+    this.mesh.renderOrder = 4;
     scene.add(this.mesh);
+    if (this.edge) {
+      const egeo = new THREE.BufferGeometry();
+      this.epos = new Float32Array(count * 2 * 3);
+      this.ecol = new Float32Array(count * 2 * 4);
+      egeo.setAttribute('position', new THREE.BufferAttribute(this.epos, 3).setUsage(THREE.DynamicDrawUsage));
+      egeo.setAttribute('color', new THREE.BufferAttribute(this.ecol, 4).setUsage(THREE.DynamicDrawUsage));
+      egeo.setIndex(idx);
+      this.emesh = new THREE.Mesh(egeo, new THREE.MeshBasicMaterial({
+        vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, fog: false
+      }));
+      this.emesh.frustumCulled = false;
+      this.emesh.visible = false;
+      this.emesh.renderOrder = 3;
+      scene.add(this.emesh);
+    }
     this.last = new THREE.Vector3();
     this.hasLast = false;
   }
@@ -82,12 +112,24 @@ class Ribbon {
         const o = 8 * i + 4 * j;
         col[o] = this.rgb[k]; col[o + 1] = this.rgb[k + 1]; col[o + 2] = this.rgb[k + 2]; col[o + 3] = a;
       }
+      if (this.edge) {
+        const e = this.edge, ep = this.epos, ec = this.ecol, f = (this.width(Math.max(0, age)) + e.extra) / sl / w;
+        const ex = sx * f, ey = sy * f, ez = sz * f;
+        ep[6 * i] = c[k] - ex; ep[6 * i + 1] = c[k + 1] - ey; ep[6 * i + 2] = c[k + 2] - ez;
+        ep[6 * i + 3] = c[k] + ex; ep[6 * i + 4] = c[k + 1] + ey; ep[6 * i + 5] = c[k + 2] + ez;
+        for (let j = 0; j < 2; j++) {
+          const o = 8 * i + 4 * j;
+          ec[o] = e.rgb[0]; ec[o + 1] = e.rgb[1]; ec[o + 2] = e.rgb[2]; ec[o + 3] = a * e.alpha;
+        }
+      }
       if (a > 0.003) any = true;
     }
     this.mesh.visible = any;
+    if (this.emesh) this.emesh.visible = any;
     if (any) {
       this.mesh.geometry.attributes.position.needsUpdate = true;
       this.mesh.geometry.attributes.color.needsUpdate = true;
+      if (this.emesh) { this.emesh.geometry.attributes.position.needsUpdate = true; this.emesh.geometry.attributes.color.needsUpdate = true; }
     }
   }
 }
@@ -95,7 +137,10 @@ class Ribbon {
 export class FlightPathFx {
   constructor(scene) {
     this.scene = scene;
-    const tipOpts = { blending: THREE.AdditiveBlending, life: 20, width: (age) => 0.3 + age * 0.06, alpha: (x) => 0.55 * (1 - x) ** 1.5 };
+    // 13-Dec-2026 (user: "I can't see the flight path clearly"): a dark edge strip under the glowing one, stronger and
+    // wider (was additive alone at 55 %: cyan added to the pale horizon haze barely showed)
+    const tipOpts = { blending: THREE.AdditiveBlending, life: 20, width: (age) => 0.6 + age * 0.07, alpha: (x) => 0.95 * (1 - x) ** 1.2,
+      edge: { rgb: [0.02, 0.06, 0.1], extra: 0.3, alpha: 0.5 } };
     this.tips = [new Ribbon(scene, 400, tipOpts), new Ribbon(scene, 400, tipOpts)];
     const conOpts = { blending: THREE.NormalBlending, life: 30, width: (age) => 0.6 + age * 0.35, alpha: (x) => 0.55 * (1 - x) * Math.min(1, x * 40) };
     this.contrails = [new Ribbon(scene, 300, conOpts), new Ribbon(scene, 300, conOpts)];
@@ -111,8 +156,11 @@ export class FlightPathFx {
     const fgeo = new THREE.BufferGeometry();
     this.futurePos = new Float32Array(this.futureN * 3);
     fgeo.setAttribute('position', new THREE.BufferAttribute(this.futurePos, 3).setUsage(THREE.DynamicDrawUsage));
-    this.future = new THREE.Points(fgeo, new THREE.PointsMaterial({ color: 0x7dffb0, size: 5, sizeAttenuation: false, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false }));
+    // 13-Dec-2026: bigger dots (12 px, were 5) with a dark rim, full strength, no fog, so they show on bright sky, haze and ground
+    this.future = new THREE.Points(fgeo, new THREE.PointsMaterial({ map: dotTexture(), size: 12, sizeAttenuation: false, transparent: true,
+      alphaTest: 0.05, depthWrite: false, toneMapped: false, fog: false }));
     this.future.frustumCulled = false;
+    this.future.renderOrder = 5;
     this.future.visible = false;
     scene.add(this.future);
     this.omega = new THREE.Vector3();

@@ -11,6 +11,13 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Flight path easier to see (13-Dec-2026)
+- User: "I can't see the flight path clearly in the game - it isn't as clear as it should be."
+- Found (Chrome, desktop 1366x768 and phone 390x844, Low / High, noon / dusk, compared with f5e72dc before the graphics upgrade): the HUD, map, top bar and trail code were not changed by the upgrade, but graphics step 2 made the horizon haze band taller and stronger (and added the sunset glow), and that is where the flight path sits in level flight. Things drawn by ADDING light washed out on it: the wing-tip ribbons (additive, 55 %), the glass HUD (additive, no outline), the future-path dots (5 px, no outline), near-white missile smoke. Top bar and map sit on dark panels and were not affected.
+- Phones never show the HUD canvas or cockpit panels (user's decision, 03-Nov-2026, src/core/touchControls.js), so on a phone the flight path is the future-path dots, the top bar, the map and the small 3D path view; this was not changed.
+- Changes: src/hud/fighterHud.js - dark outline on all HUD symbols (screen and glass), thicker lines, the flight path marker drawn thicker over a dark backing stroke. src/aircraft/cockpitInterior.js - the glass HUD draws a dark copy of the symbols first, then the green added on top (bright as before, with a dark edge). src/fx/flightPath.js - future-path dots 12 px (were 5) with a dark rim, no fog; wing-tip ribbons wider and stronger with a dark edge strip under them, no fog. src/fx/ordnanceFx.js - missile smoke a little greyer and stronger.
+- Tested: before / after screenshots for each item at both sizes; full dogfight won by the bot on desktop (103 s, 770) and phone (90 s, 772); win screen and Play again; no console errors.
+
 ### Graphics on Stratos staging (13-Dec-2026)
 - User: "Put the SkyForge "graphics" branch on staging. Mohua has passed #109."
 - `graphics` merged into `main` (fast-forward to b022ef7, no conflict); `python tools/build_web.py` (2.3 MB); web/ copied into stratos-games-site `games/saiqulmodi-skyforge/`, keeping that folder's own game.json and preview.mp4. Stratos staging commit 45aa090d.

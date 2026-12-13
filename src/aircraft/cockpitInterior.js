@@ -739,14 +739,22 @@ function addCombiner(parent, mat, hud, glass, mountFrom) {
   const tint = new THREE.Mesh(new THREE.PlaneGeometry(glass.width, glass.height), mat.hudTint);
   tint.position.set(glass.x, glass.y, -glass.dist - 0.002);
   tint.renderOrder = 2;
+  // 13-Dec-2026 (user: "I can't see the flight path clearly"): a dark copy of the symbols (with their outline) first,
+  // then the bright green added on top. Added green alone turned pale on the brighter horizon haze and sunset glow.
+  const backMat = new THREE.MeshBasicMaterial({
+    map: hud.texture, color: 0x000000, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false, fog: false
+  });
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(glass.width, glass.height), backMat);
+  back.position.set(glass.x, glass.y, -glass.dist - 0.001);
+  back.renderOrder = 3;
   const symMat = new THREE.MeshBasicMaterial({
-    map: hud.texture, transparent: true, opacity: 0.9,
-    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false
+    map: hud.texture, transparent: true, opacity: 1,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false
   });
   const symbols = new THREE.Mesh(new THREE.PlaneGeometry(glass.width, glass.height), symMat);
   symbols.position.set(glass.x, glass.y, -glass.dist);
-  symbols.renderOrder = 3;
-  parent.add(tint, symbols);
+  symbols.renderOrder = 4;
+  parent.add(tint, back, symbols);
   const hw = glass.width / 2, z = -glass.dist - 0.004;
   const top = glass.y + glass.height / 2, bot = glass.y - glass.height / 2;
   addStrut(parent, mat.frame, [glass.x - hw, bot, z], [glass.x - hw, top, z], 0.004);

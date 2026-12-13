@@ -142,7 +142,8 @@ export class OrdnanceFx {
     _v.copy(pos).addScaledVector(dir, -2);
     this.fire.emit(_v, vel, 1.6, 0.6, 0.12, 1.0, 0.75, 0.35, 0.95, 0);
     _w.copy(vel).multiplyScalar(0.05);
-    this.smoke.emit(_v, _w, 1.4 * thick, 7 * thick, 5.5, 0.88, 0.88, 0.86, 0.55, 0.4, 0.6);
+    // a little greyer and stronger (13-Dec-2026, was 0.88 grey at 55 %): near-white smoke vanished in the pale horizon haze
+    this.smoke.emit(_v, _w, 1.4 * thick, 7 * thick, 5.5, 0.74, 0.75, 0.77, 0.7, 0.4, 0.6);
   }
 
   // flare: very bright white core with a little smoke arc behind it

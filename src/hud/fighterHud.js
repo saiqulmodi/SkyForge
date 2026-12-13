@@ -41,7 +41,9 @@ export function drawFighterHud(ctx, L, d, proj) {
   ctx.lineJoin = 'round';
   ctx.globalAlpha = d.dim ? 0.7 : 1;   // dimmer at dusk
   ctx.font = `bold ${font}px monospace`;
-  if (L.outline) { ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 3; }
+  // dark outline round every symbol so it reads on bright sky, horizon haze, sunset glow and ground (13-Dec-2026, user:
+  // "I can't see the flight path clearly"); now on the glass HUD too (src/aircraft/cockpitInterior.js draws a dark copy under it)
+  if (L.outline) { ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; }
 
   const P = (dir) => proj(dir);
   const line = (a, b) => { if (!a || !b) return; ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); };
@@ -122,7 +124,13 @@ export function drawFighterHud(ctx, L, d, proj) {
       ctx.moveTo(x + r, y); ctx.lineTo(x + 2.6 * r, y);
       ctx.moveTo(x, y - r); ctx.lineTo(x, y - 1.9 * r);
       if (held) { ctx.moveTo(x - r * 0.7, y - r * 0.7); ctx.lineTo(x + r * 0.7, y + r * 0.7); ctx.moveTo(x + r * 0.7, y - r * 0.7); ctx.lineTo(x - r * 0.7, y + r * 0.7); }
+      // the flight path marker is the symbol you fly by: a dark backing stroke, then a thicker bright one (13-Dec-2026)
+      const lw0 = ctx.lineWidth, sc0 = ctx.strokeStyle;
+      ctx.lineWidth = lw0 * 1.6 + 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
       ctx.stroke();
+      ctx.lineWidth = lw0 * 1.6; ctx.strokeStyle = sc0;
+      ctx.stroke();
+      ctx.lineWidth = lw0;
       // AoA approach bracket (gear down, in the air): the flight path marker sits in the middle of the bracket at the
       // approach angle of attack; marker high in the bracket = too slow, low = too fast (2 deg either side)
       if (d.aoaBracket !== null && d.aoaBracket !== undefined && !d.onGround) {
@@ -306,7 +314,7 @@ export function screenLayout(W, H, compact, color) {
   const ch = H * (compact ? 0.5 : 0.62);
   const cy = H * (compact ? 0.42 : 0.44);
   return {
-    W, H, font, lw: Math.max(1.5, font / 9), color, compact, outline: !compact, bankFromData: true,
+    W, H, font, lw: Math.max(2, font / 7), color, compact, outline: true, bankFromData: true,
     clip: { x: W / 2 - cw / 2, y: cy - ch / 2, w: cw, h: ch },
     tapeLX: W / 2 - cw / 2 - font * 3.2, tapeRX: W / 2 + cw / 2 + font * 3.2,
     tapeHalf: ch * 0.34, midY: cy,
@@ -319,7 +327,7 @@ export function screenLayout(W, H, compact, color) {
 export function combinerLayout(W, H, color) {
   const font = 15;
   return {
-    W, H, font, lw: 2, color, compact: false, outline: false,
+    W, H, font, lw: 2.5, color, compact: false, outline: true,   // the outline shows through the dark layer under the glass symbols
     clip: { x: W * 0.2, y: font * 2.2, w: W * 0.6, h: H - font * 4.4 },
     tapeLX: W * 0.1, tapeRX: W * 0.9, tapeHalf: H * 0.24, midY: H * 0.5,
     headY: font * 1.9, mnvY: font * 4.1, bankY: H - font * 6.4, bankR: font * 3
