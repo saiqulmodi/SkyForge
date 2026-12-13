@@ -15,7 +15,7 @@ Kept up to date with each round of work. Newest round first in "Done".
 - User, after trying it on a real phone: "on my real phone the stick feels too slow near centre, make it a bit stronger at half way".
 - src/core/touchControls.js: the stick curve is now power 2.5 (was cubed, see the entry below; squared before that); same 6 % dead zone, edge still 100 %. Phones and tablets only; keyboard and gamepad unchanged.
 - Measured on the phone stick (web edition, 390x844 touch frame, served on 127.0.0.1 only and stopped afterwards): 15 px (quarter) 2.1 % (cubed 0.9 %, squared 4.5 %), 29 px (half) 15 % (cubed 10 %, squared 22 %), 44 px (three-quarter) 48 % (cubed 41 %, squared 55 %), 58 px (edge) 100 %; let go = 0. In a phone dogfight a half push rolled the jet a steady 25 deg/s (cubed: 18); no errors; desktop builds no stick; tools tests all pass.
-- Not yet on Stratos staging (staging still has the cubed stick, 4f0de59c).
+- On Stratos staging (13-Dec-2026, user: "yes, put the stronger stick (f845292) on Stratos staging"): web edition rebuilt; only src/core/touchControls.js differed, so only that file was copied into stratos-games-site `games/saiqulmodi-skyforge/` (game.json and preview.mp4 kept); staging commit af1e27bb. The staging site served the new file (power 2.5) about 30 s later and the game page answers 200. No browser check this time (not asked).
 
 ### Touch stick gentler near centre (13-Dec-2026)
 - User: "make the touch stick gentler near centre".
