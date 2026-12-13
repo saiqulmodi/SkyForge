@@ -11,6 +11,11 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Landing gear at the dogfight air start (branch `graphics`, 13-Dec-2026)
+- User: "yes to folding the landing gear away in the air".
+- Found: in normal flight the gear already folds above 300 ft, but every dogfight round starts in the air with the gear down and folding for 2.5 s (the jet comes from the runway reset). Fix: fighter.js setGear(down) puts the gear straight up or down; the dogfight start (index.html) calls setGear(false), and the round end (back on the runway) calls setGear(true). Normal take-off / landing gear is unchanged.
+- Checked in Chrome: 0 wheels showing at the round start and after Play again, 6 wheels after the round ends on the runway, no console errors.
+
 ### Graphics step 5 (branch `graphics`, 13-Dec-2026): the jet model - FALLBACK used, nothing downloaded
 - User's rules (one pre-approved download): CC0 / CC-BY only, separate control surfaces + gear + weapon points, < ~50k triangles, < 3 MB, modern fighter; if none meets rules 1-3, no download and rebuild the code-made jet instead.
 - Checked: the free CC0 jets that download without an account (mint.gg "Modern Fighter Jet", 19,894 tris, and "Fighter Jet Low Poly") are single static meshes (no separate surfaces, gear or pylons); jets with separate parts were paid (CGTrader, Fab) or behind a sign-in. So no model, loader or texture was downloaded; no CREDITS change needed.

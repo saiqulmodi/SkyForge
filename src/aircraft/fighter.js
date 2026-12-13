@@ -261,6 +261,15 @@ export function createFighter() {
     cockpitOffset: new THREE.Vector3(0, 0.62, -1.3), // pilot eye inside the canopy
     chaseOffset: new THREE.Vector3(0, 3.4, 14.0),
 
+    // gear straight up (false) or down (true) with no folding, for a start in the air (13-Dec-2026, user: "yes to
+    // folding the landing gear away in the air": the dogfight air start showed it down, folding for 2.5 s)
+    setGear(down) {
+      gearOut = down ? 1 : 0;
+      gear.visible = gearOut > 0.02;
+      gear.scale.y = Math.max(0.02, gearOut);
+      gear.position.y = -0.1 * (1 - gearOut);
+    },
+
     // loadout: { IR: [1, 0], RDR: [...], BOMB: [...] } (1 = still on the aircraft)
     setStores(loadout) {
       for (const kind in stores) stores[kind].forEach((m, i) => { m.visible = !!loadout[kind][i]; });

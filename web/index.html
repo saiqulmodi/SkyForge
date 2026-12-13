@@ -2967,6 +2967,7 @@
           state.holdGamma = 0;
           state.rollRate = 0;
           landing.airTime = 10;
+          if (aircraft && aircraft.setGear) aircraft.setGear(false);   // air start: gear already up, not folding
           cockpit.fuelKg = DF_FUEL_KG;
           weapons.setArm(true, false);
           updateWeaponButtons();
@@ -2979,6 +2980,7 @@
           banditsList().forEach((t, i) => { t.home.copy(homesBefore[i]); t.firstShot = t.fireEvery = undefined; });
           ownTarget.damageScale = NORMAL_DAMAGE_SCALE;
           resetToThreshold();
+          if (aircraft && aircraft.setGear) aircraft.setGear(true);   // back on the runway: gear down at once
         },
         status: () => ({ fuelPct: cockpit.fuelKg / DF_FUEL_KG * 100, health: damage.health, rotY: state.rot.y, pos: state.pos }),
         bandits: banditsList,
