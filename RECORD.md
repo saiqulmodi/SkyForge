@@ -11,6 +11,23 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Chase camera: the jet leans into turns (13-Dec-2026, both editions)
+- User: "fix the outside (chase) camera feel. When the fighter banks or turns, the ground spins and the jet looks frozen on screen, so it doesn't feel like the jet is turning." Asked: partial bank follow, a small smooth lag in turns, cockpit view unchanged, same on phone and desktop, aiming no harder. No staging.
+- Where and why: only the chase view (C key / phone view tab). The cockpit view rolls fully with the jet by design (realistic), and the fly-by / missile cameras don't follow the bank. Before, the chase camera kept the horizon level up to about 63 deg of bank and then rolled more and more with the jet, most of the way by about 90 deg. In hard turns the jet stayed at almost the same tilt on screen while the ground turned. The look point was also fixed to the nose, so the jet never moved on screen.
+- Change (index.html chase branch, web rebuilt): the view leans by only 20 % of the bank (CHASE_ROLL_SHARE) up to 120 deg. Past 120 deg, or near the vertical, it still goes with the jet's own up (eased, at most 2 rad/s as before), so loops and rolls don't flip. The look direction now trails the nose (eased at rate 5, at most 6 deg), so the jet swings a little off centre into the turn and the view catches up. Cockpit view not changed.
+- Aiming: the HUD, gun cross, lead ring and target boxes in the chase view are drawn through the same camera (projectToScreen), so they still sit on what they point at. The test pilot's gun and missiles hit as before.
+- Measured in Chrome (web edition, desktop 1366x768; jet tilt measured from the wing tips against the horizon on screen):
+
+| Case | Before: horizon tilt / jet leans on screen | After: horizon tilt / jet leans on screen |
+|---|---|---|
+| 60 deg bank, level turn | 0 deg / 67 deg (horizon fixed, view level) | 15 deg / 56 deg |
+| Hard turn, 80-85 deg bank, 5-8 g | 33-41 deg / 55-60 deg, falling as the view rolled | 19 deg / 71 deg, steady |
+| Over-banked, 110-115 deg | 42-75 deg (still rolling) / 46-71 deg | 26 deg / 90 deg, steady |
+| Phone frame 844x390, 60 deg / hard turn | - | 12 deg / 48 deg; 16 deg / 64 deg |
+
+- Lag check: going from level into a 75 deg turn, the jet slides smoothly about 40 px (desktop picture) towards the turn and settles; no jumps. Full loop with the stick held: camera up turns at most 17 deg/s, no flip at the top or bottom.
+- Checked: dogfight in the chase view (test pilot shot one jet, gun fired, no errors); landing practice in the chase view (SMOOTH LANDING, 3 stars, 109 fpm); tools tests (flight model, threats, weapons) all pass; no console errors. Test storage removed from Chrome.
+
 ### Pilot career (13-Dec-2026, web edition)
 - User: "yes, start building the pilot career plan,before you finish: apply these changes to the career plan: merge ranks 4 and 5 into "Flight Lead (solo)"; change "Score 780" to a score the computer pilot actually reaches in your tests; change "5 kills from 5 missiles" to "5 kills from 6 missiles"; drop the bomb goal until a range run mode exists; landing goals use the LANDING PRACTICE button. No to options 2 and 3. Test that each rank can really be earned, phone and desktop, upright and sideways. No staging."
 - Six ranks, 25 goals (src/game/career.js):

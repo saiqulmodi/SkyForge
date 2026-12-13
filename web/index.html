@@ -2558,6 +2558,12 @@
     const eyeLocal = new THREE.Vector3();
     const headShake = { x: 0, y: 0 };
     const chaseOffsetSmooth = new THREE.Vector3(); // chase camera offset (world axes), eased for rotation only
+    // chase camera feel (13-Dec-2026, user: "the ground spins and the jet looks frozen on screen"): the view takes only
+    // CHASE_ROLL_SHARE of the bank (up to 120 deg) and its look direction trails the nose by a little, at most CHASE_LAG_MAX
+    const CHASE_ROLL_SHARE = 0.2, CHASE_LAG_RATE = 5, CHASE_LAG_MAX = 6 * Math.PI / 180;
+    const chaseLook = new THREE.Vector3();          // eased look direction (world), empty = snap
+    const chaseLookWant = new THREE.Vector3();
+    const chasePartEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 
     const fps = { n: 0, at: 0 };        // window.skyforgeFps: frames a second (console check)
     function animate() {
@@ -3005,12 +3011,15 @@
         if (chaseOffsetSmooth.lengthSq() === 0 || camera.position.distanceTo(state.pos) > 1000) chaseOffsetSmooth.copy(camOffset);
         else chaseOffsetSmooth.lerp(camOffset, 1 - Math.exp(-6 * dt));
         camera.position.copy(state.pos).add(chaseOffsetSmooth);
-        // Level flight keeps the horizon level. Near the vertical or inverted the camera goes with the airframe's own
-        // up, eased, so it follows through loops and rolls without flipping at the top.
+        // The view leans with the jet by only CHASE_ROLL_SHARE of its bank, so the horizon stays steady and the jet is
+        // seen leaning into a turn (13-Dec-2026; before, the view rolled fully with the jet past about 90 deg of bank and
+        // the jet looked frozen while the ground spun). Near the vertical, or banked past 120 deg on the way to inverted,
+        // the camera still goes with the airframe's own up, eased, so it follows loops and rolls without flipping at the top.
         const pitchShare = THREE.MathUtils.smoothstep(Math.abs(state.rot.x), 0.8, 1.25);
-        const invertShare = THREE.MathUtils.smoothstep(-Math.cos(state.rot.z), -0.45, 0.25);
+        const invertShare = THREE.MathUtils.smoothstep(-Math.cos(state.rot.z), 0.5, 0.85);   // 120 deg -> 148 deg of bank
         const share = Math.max(pitchShare, invertShare);
-        blendUp.set(0, 1 - share, 0).addScaledVector(tmpUp, share);
+        chasePartEuler.set(0, state.rot.y, state.rot.z * CHASE_ROLL_SHARE);
+        blendUp.set(0, 1, 0).applyEuler(chasePartEuler).multiplyScalar(1 - share).addScaledVector(tmpUp, share);
         if (blendUp.lengthSq() > 1e-4) {
           // Turn the camera's up towards it at a limited rate (never faster than 2 rad/s), whichever way it has to go
           upTurn.setFromUnitVectors(chaseUp, blendUp.normalize());
@@ -3018,7 +3027,17 @@
           chaseUp.applyQuaternion(upStep).normalize();
         }
         camera.up.copy(chaseUp);
-        camera.lookAt(state.pos.clone().add(new THREE.Vector3(0, 1.0, -4.0).applyEuler(state.rot)));
+        // Look direction trails the nose a little (eased at CHASE_LAG_RATE, never more than CHASE_LAG_MAX), so in a turn the
+        // jet swings slightly off centre into the turn and the view catches up; it snaps after a jump. HUD marks are drawn
+        // through this camera (projectToScreen), so aiming marks stay on what they point at.
+        chaseLookWant.copy(state.pos).add(tmpFwd.set(0, 1.0, -4.0).applyEuler(state.rot)).sub(camera.position).normalize();
+        if (chaseLook.lengthSq() === 0 || camera.position.distanceTo(state.pos) > 1000) chaseLook.copy(chaseLookWant);
+        else {
+          chaseLook.lerp(chaseLookWant, 1 - Math.exp(-CHASE_LAG_RATE * dt)).normalize();
+          const off = chaseLook.angleTo(chaseLookWant);
+          if (off > CHASE_LAG_MAX) chaseLook.lerp(chaseLookWant, 1 - CHASE_LAG_MAX / off).normalize();
+        }
+        camera.lookAt(tmpFwd.copy(camera.position).addScaledVector(chaseLook, 100));
         camera.up.set(0, 1, 0);
       }
 
