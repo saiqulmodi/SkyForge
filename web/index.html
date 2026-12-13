@@ -448,6 +448,16 @@
   #df-bar .df-row1 { font-weight: 700; color: #fff; } #df-bar .df-row1 span { color: #fdba74; }
   #df-bar .df-low { color: #f87171; } #df-bar .df-ok { color: #4ade80; }
   #df-bar-news { display: none; color: #4ade80; font-weight: 700; } #df-bar-news.df-show { display: block; }
+  /* landing practice: result screen and bar (same look as the dogfight's) */
+  #lp-bar { display: none; }
+  body.df #lp-bar.df-show { display: block; position: fixed; z-index: 10005; top: calc(6px + env(safe-area-inset-top, 0px)); left: 50%;
+    transform: translateX(-50%); max-width: calc(100vw - 16px); box-sizing: border-box; padding: 5px 12px; border-radius: 10px;
+    border: 1px solid #38bdf8; background: rgba(6, 12, 18, .85); color: #e2e8f0; font: 13px/1.35 system-ui, sans-serif; text-align: center;
+    pointer-events: none; white-space: nowrap; }
+  #lp-bar .df-row1 { font-weight: 700; color: #fff; } #lp-bar .df-row1 span { color: #7dd3fc; } #lp-bar b { color: #fff; }
+  #lp-bar b.df-low { color: #f87171; } #lp-bar b.df-ok { color: #4ade80; }
+  #lp-end-title { font-size: clamp(26px, 8vw, 42px); margin: 0 0 6px; }
+  #lp-end-why { margin: 0 0 14px; font-size: 18px; }
   /* phones: short words under the flight buttons (only the web edition) */
   body.df nav.tc button { flex-direction: column; gap: 1px; }
   body.df nav.tc button svg { width: 24px; height: 24px; }
@@ -460,6 +470,12 @@
     .df-goal { margin-bottom: 10px; padding: 8px 12px; font-size: 17px; } .df-btn { margin-bottom: 8px; }
     html body .df-scr .df-btn.df-big { padding: 10px !important; font-size: 24px !important; } html body .df-scr .df-btn { padding: 10px !important; font-size: 18px !important; }
     html body .df-scr .df-btn.df-ghost { padding: 7px !important; font-size: 16px !important; }
+    /* landing practice (13-Dec-2026): LANDING PRACTICE and HOW TO FLY side by side, so the home screen still fits */
+    #df-home .df-box { display: flex; flex-wrap: wrap; justify-content: center; } #df-home .df-box > * { flex: 0 0 100%; } #df-home .df-box > .df-hero { flex: 0 0 auto; }
+    #df-home .df-box > .df-btn:not(.df-big) { flex: 0 0 calc(50% - 6px); max-width: 220px; margin: 0 3px 8px; white-space: nowrap; }
+    html body #df-home .df-btn:not(.df-big) { font-size: 15px !important; white-space: nowrap !important; }
+    #df-home .df-sub { margin-bottom: 4px; } #df-home .df-goal { margin-bottom: 6px; } #df-home .df-gfx { margin-top: 2px; }
+    #lp-end-title { font-size: 26px; margin: 0; } #lp-end-why { margin: 0 0 4px; font-size: 16px; }
     #df-end-title { font-size: 28px; margin: 0; } #df-end-why { margin: 0 0 4px; font-size: 16px; } .df-score b { font-size: 34px; } .df-rows { margin: 2px auto 8px; } }
 </style>
 <script>
@@ -591,6 +607,7 @@
       <p class="df-sub">Fighter jet over real South India</p>
       <div class="df-goal">Shoot down 5 enemy jets before your fuel runs out.<small>You start in the air. Win 100 points for every jet.</small></div>
       <button id="df-play" class="df-btn df-big" data-df="play" disabled>LOADING…</button>
+      <button class="df-btn" data-lp="start" disabled>LANDING PRACTICE</button>
       <button class="df-btn" data-df="howto">HOW TO FLY</button>
       <div class="df-gfx" role="group" aria-label="Graphics quality">
         <span>Graphics</span>
@@ -648,6 +665,21 @@
     <div class="df-row1">🎯 Shoot down 5 jets &nbsp;·&nbsp; Jets <span id="df-bar-kills">0/5</span> &nbsp;·&nbsp; Fuel <span id="df-bar-fuel">100%</span></div>
     <div id="df-bar-dir"></div>
     <div id="df-bar-news"></div>
+  </div>
+  <!-- Landing practice (13-Dec-2026, src/game/landingPractice.js): result screen and the bar shown while flying it -->
+  <section id="lp-end" class="df-scr" aria-label="Landing practice result">
+    <div class="df-box">
+      <h2 id="lp-end-title">LANDED</h2>
+      <p id="lp-end-why"></p>
+      <table class="df-rows"><tbody id="lp-end-rows"></tbody></table>
+      <button class="df-btn df-big" data-lp="start">TRY AGAIN</button>
+      <button class="df-btn" data-df="play">PLAY DOGFIGHT</button>
+      <button class="df-btn df-ghost" data-lp="home">HOME</button>
+    </div>
+  </section>
+  <div id="lp-bar" aria-live="polite">
+    <div class="df-row1">🛬 Landing practice &nbsp;·&nbsp; <span id="lp-bar-rwy"></span></div>
+    <div>Runway <b id="lp-bar-dist"></b> &nbsp;·&nbsp; Height <b id="lp-bar-alt"></b> &nbsp;·&nbsp; Sink <b id="lp-bar-sink"></b></div>
   </div>
   <img id="sf-badge" src="assets/skyforge-icon.svg" alt="SkyForge" title="SkyForge" style="position:fixed;top:10px;left:10px;width:64px;height:64px;z-index:10003;pointer-events:none;filter:drop-shadow(0 0 6px rgba(56,189,248,.6));">
 
@@ -797,6 +829,7 @@
     import { drawRadarPage, drawStoresPage } from './src/hud/radarScope.js';
     import { ThreatManager } from './src/combat/threats.js';
     import { initDogfight } from './src/game/dogfight.js';
+    import { initLandingPractice } from './src/game/landingPractice.js';
     import { DamageModel } from './src/combat/damage.js';
     // Altitude above sea level in feet (world y = 0 is VOBL at 915 m / 3,002 ft)
     const amslFt = (y) => (y - SEA_LEVEL_Y) * 3.28084;
@@ -1180,6 +1213,7 @@
     // Phase 5: the player's damage, and the targets that fight back (src/combat/threats.js), switched by [H]
     const damage = new DamageModel();
     let threatsOn = false;
+    let practice = null;   // web edition: landing practice (src/game/landingPractice.js), set up next to the dogfight
     let dogfight = null;   // web edition: the 5-jet dogfight mission (src/game/dogfight.js), set up at the end of this script
     let lastHitMsg = '';
     // the player's aircraft as a target for enemy missiles (and the owner of the player's flares and chaff)
@@ -1485,6 +1519,7 @@
     function crash(reason) {
       if (landing.crashResetAt) return;
       if (dogfight) dogfight.onCrash(reason);
+      if (practice) practice.onCrash(reason);
       flightMsg(`CRASH: ${reason} - PILOT EJECTED. New start at ${activeEnd.icao} RWY ${activeEnd.ident} in 10 s`, '#ef4444', 6000);
       landing.crashResetAt = performance.now() + 1e9;   // the new start comes when the crash scene ends
       flightEnd(false);
@@ -1564,6 +1599,7 @@
       const trip = arrived && landing.depMs ? ` - ARRIVED from ${landing.depIcao}, flight time ${Math.round((performance.now() - landing.depMs) / 60000)} min` : '';
       flightMsg(`${grade} LANDING - ${fpm} FPM, ${rwy.icao} RWY ${rwy.ident}, ${rwy.distPast} M past threshold${trip}. Brakes: B / L3`, '#4ade80', 9000);
       flightEnd(true, { fpm, airport: rwy.icao });
+      if (practice) practice.onLanded({ grade, stars: grade === 'SMOOTH' ? 3 : grade === 'NORMAL' ? 2 : 1, fpm, icao: rwy.icao, ident: rwy.ident, distPast: rwy.distPast });
     }
 
     // Puts the aircraft on a 3 degree final to the active runway (fixed-wing 8 km out, helicopter 1.5 km)
@@ -3042,6 +3078,31 @@
         reload() { weapons.loadout.IR = [1, 1]; weapons.loadout.RDR = [1, 1]; weapons.loadout.flares = 30; updateWeaponButtons(); }   // missiles + the 30 flares back
       });
       window.skyforgeDogfight = dogfight;   // console check
+
+      // Landing practice (13-Dec-2026): 8 km final on a 3 deg glide path to the active runway, no enemy jets; gear down below 300 ft
+      practice = initLandingPractice({
+        start() {
+          if (currentAircraft !== 'fighter') window.selectAircraft('fighter');
+          setThreats(false);
+          resetToThreshold();   // fresh fighter: full tanks, no damage
+          window.startApproach();
+          if (aircraft && aircraft.setGear) aircraft.setGear(false);   // air start: gear up, not folding; it comes down by itself below 300 ft
+        },
+        stop() {
+          resetToThreshold();
+          if (aircraft && aircraft.setGear) aircraft.setGear(true);
+        },
+        status() {
+          const e = activeEnd;
+          return {
+            distKm: Math.hypot(state.pos.x - e.thrX, state.pos.z - e.thrZ) / 1000,
+            heightFt: (state.pos.y - (e.y + profile.groundHeight)) / 0.3048,
+            sinkFpm: -state.vel.y * 196.85,
+            ias: state.ias, icao: e.icao, ident: e.ident
+          };
+        }
+      });
+      window.skyforgePractice = practice;   // console check
     }
 
     visuals.precompile();   // every shader built now, while loading, not mid-flight (src/render/visuals.js)
