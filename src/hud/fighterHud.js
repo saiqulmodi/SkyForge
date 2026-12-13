@@ -6,7 +6,7 @@
 // drawFighterHud(ctx, L, d, proj)
 //   L: layout { W, H, clip: {x, y, w, h}, font, lw, color, compact, tapeLX, tapeRX, tapeHalf, midY, headY, bankY, bankR, outline }
 //   d: flight data { q (body quaternion), vel (world m/s), yaw (rot.y), bankDeg, headingDeg, iasKt, mach, altFt, radarAlt,
-//      vsiFpm, gLoad, maxG, aoaDeg, power, isAfterburner, limiterOff, stalled, overspeed, fuelPct, onGround, nav, nowMs,
+//      vsiFpm, gLoad, maxG, aoaDeg, power, isAfterburner, limiterOff, stalled, overspeed, fuelPct, fuelReadPct, onGround, nav, nowMs,
 //      mnv: { text, stars } manoeuvre line or null, aoaBracket: approach AoA in deg (gear down) or null,
 //      ils: { inRange, locDeviation, gsDeviation }, weapons: see src/hud/weaponsHud.js (or null) }
 //   proj(worldDir) -> [x, y] on the display, or null when the direction is behind the viewer
@@ -167,6 +167,16 @@ export function drawFighterHud(ctx, L, d, proj) {
     ctx.fillText(d.isAfterburner ? 'AB' : `${Math.round(d.power)}%`, rx, midY - L.tapeHalf - big * 0.4);
     const vs = Math.round(d.vsiFpm / 10) * 10;
     ctx.fillText(`${vs > 0 ? '+' : ''}${vs}`, rx, midY + L.tapeHalf + big * 0.9);
+    // fuel left (13-Dec-2026, user: "yes, add the fuel reading to the HUD"): under the climb rate, amber under 25 %,
+    // red under 15 %; on the glass it is right-aligned so it stays on the glass
+    if (d.fuelReadPct !== undefined) {
+      const f = Math.max(0, Math.round(d.fuelReadPct));
+      ctx.save();
+      ctx.fillStyle = f < 15 ? '#ff5a4f' : f < 25 ? '#fbbf24' : col;
+      if (L.wpnLeft !== undefined) ctx.textAlign = 'right';
+      ctx.fillText(`FUEL ${f}%`, L.wpnLeft !== undefined ? W - L.wpnLeft : rx, midY + L.tapeHalf + big * 1.9);
+      ctx.restore();
+    }
   } else {
     ctx.fillText(`M ${d.mach.toFixed(2)}`, lx, midY + L.tapeHalf + big * 0.9);
   }

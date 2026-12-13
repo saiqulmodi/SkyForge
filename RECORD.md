@@ -11,6 +11,13 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### HUD fuel reading (13-Dec-2026, both editions, desktop HUD)
+- User: "yes, add the fuel reading to the HUD".
+- "FUEL 62%" under the climb rate, on the right (src/hud/fighterHud.js). It is green, amber under 25 % and red under 15 %. It shows on the cockpit glass (right-aligned so it stays on the glass) and on the chase-view HUD. Phones are not changed (no HUD there).
+- In a dogfight round the percent counts from the round's fuel (2,400 kg, DF_FUEL_KG via dogfightFuelKg in index.html), so it matches the top bar ("Fuel 100%" = "FUEL 100%"). Outside a round it counts from the full 8,200 kg (the same as the cockpit fuel page). New HUD data field: fuelReadPct.
+- Tested in Chrome (web edition, desktop 1366x768): dogfight start 100 % (bar 100 %); fuel set to 20 % (amber), 10 % (red, also in the chase view) and 70 % (bar 70 %); landing practice from a fresh load, SMOOTH LANDING 3 stars 109 fpm (the build before this change: 108 fpm). Before that, two practice runs of the new build, in a test frame that had just played a dogfight and lost its browser connection, touched down off the runway. From a fresh load the same build and the build before the change both landed with 3 stars. No console errors; tools tests all pass; test storage removed from Chrome.
+- Not changed: the flashing FUEL warning still uses the full 8,200 kg, so in a dogfight it comes on at about half the round's fuel.
+
 ### Cockpit view: lower panel, clearer HUD (13-Dec-2026, fighter cockpit, desktop)
 - User: "improve the cockpit view. 1. Cockpit instrument panel: move it a little lower on screen, so I see more of the sky and the view ahead. Keep the instruments readable. 2. HUD (head-up display): make it more prominent and clearly visible against bright sky, haze, sunset and ground ... 3. Phones: ... wait for my yes before changing phones." No staging.
 - Panel (src/aircraft/cockpitInterior.js, layoutFighter): the glare shield is shorter (0.3 -> 0.1 m deep) and lower (y -0.12 -> -0.153), the HUD base is lower, and the panel moved down from y -0.25 to -0.262. That is as low as it goes before the screens' bottom lines (VS, fuel flow) leave the screen. In the 1366x768 picture the top of the glare shield moved from row 590 to row 672 of 973, about 8 % more sky and view ahead. All five screens keep their size and stay fully in view.
@@ -20,7 +27,7 @@ Kept up to date with each round of work. Newest round first in "Done".
   - lines 2.5 -> 3.5 (about 1.75x thicker on screen);
   - dark outline blur 4 -> 7, and the dark copy under the symbols 0.6 -> 0.8 (glass.backOpacity).
 - Fixed on the way: the pitch-ladder numbers sat at 8.6 deg off centre, past the glass edge, so they were always cut off in the cockpit. On the glass the rungs now reach 4.5 deg, with the numbers at 5.8 deg (L.ladder), and the numbers show. The weapon lines (ARM / stores / flares) ran off the left edge of the glass; they are now left-aligned inside it (L.wpnLeft), and damage moved to the right side.
-- Readings on the HUD: pitch ladder, bank scale with pointer, heading tape, speed, altitude, G (with MAX), Mach, angle of attack, climb rate, flight path marker, weapon / target info. Fuel: only a flashing FUEL warning under 15 %; no amount is shown (listed for the user, not added).
+- Readings on the HUD: pitch ladder, bank scale with pointer, heading tape, speed, altitude, G (with MAX), Mach, angle of attack, climb rate, flight path marker, weapon / target info. Fuel: at that time only a flashing FUEL warning under 15 %; the fuel reading was added next, after the user's yes (see above).
 - Phones: not changed (no cockpit panels and no HUD on phones; only the flight path marker). A proposal was given to the user and is waiting for a yes.
 - Tested in Chrome (web edition, desktop 1366x768, cockpit view): before/after pictures in level flight, a 60 deg bank, a 17-20 deg climb (bright sky) and a 15-17 deg dive (ground); a dogfight (2.5 min, gun fired; this round the test pilot shot no jet, and the change touches drawing only); landing practice (SMOOTH LANDING, 3 stars, 109 fpm). No console errors; tools tests all pass; test storage removed from Chrome. Sunset and haze were not pictured separately.
 

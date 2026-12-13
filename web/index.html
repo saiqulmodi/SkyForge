@@ -1289,6 +1289,7 @@
     let career = null;     // web edition: pilot career (src/game/career.js), set up next to the dogfight
     let practice = null;   // web edition: landing practice (src/game/landingPractice.js), set up next to the dogfight
     let dogfight = null;   // web edition: the 5-jet dogfight mission (src/game/dogfight.js), set up at the end of this script
+    let dogfightFuelKg = 0; // web edition: the fuel a dogfight starts with (DF_FUEL_KG); the HUD fuel reading counts from it in a round
     let lastHitMsg = '';
     // the player's aircraft as a target for enemy missiles (and the owner of the player's flares and chaff)
     const ownTarget = {
@@ -2455,6 +2456,9 @@
         gLoad, maxG: state.maxG || 1, aoaDeg: (state.aoa || 0) * 180 / Math.PI, power: state.power,
         isAfterburner: state.isAfterburner, limiterOff: state.limiterOff, stalled: !state.onGround && !!state.stalled,
         overspeed: !!state.overspeed, fuelPct: cockpit.fuelKg / FIGHTER_FUEL_KG * 100, onGround: state.onGround,
+        // HUD fuel reading (13-Dec-2026, user: "yes, add the fuel reading to the HUD"): in a dogfight round it counts
+        // from the round's fuel, so it matches the top bar
+        fuelReadPct: cockpit.fuelKg / (dogfight && dogfight.active && dogfightFuelKg ? dogfightFuelKg : FIGHTER_FUEL_KG) * 100,
         nav: lastNav, nowMs: performance.now(), dim: !!(visuals.state && visuals.state.time === 'dusk'),
         mnv: mnvMsg && performance.now() < mnvMsg.until ? mnvMsg : null,
         aoaBracket: gearDownNow() ? approachAoaDeg() : null,
@@ -3125,6 +3129,7 @@
     // The full edition (all aircraft, never on Stratos) has none of this. ----
     if (WEB_EDITION) {
       const DF_FUEL_KG = 2400;   // of 8,200: about 9 min on afterburner, 25 min at full dry power
+      dogfightFuelKg = DF_FUEL_KG;
       // Beginner mission (12-Dec-2026, user: "enemy jets do about half the damage they do now, and fire less often"):
       // enemy missiles do half damage to the player, and a jet waits 25 s before its first shot and 40 s between shots
       // (normal: 6 s and 12 s). Put back to normal when the mission ends.
