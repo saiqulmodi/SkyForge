@@ -277,6 +277,7 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 - Front-page hover clip: new clip made 04-Nov (`stratos-preview.mp4`, 480 x 300, 6 s, same format as the others). Sahariar or Sahil needs to put it in as `assets/previews/saiqulmodi-skyforge.mp4`, because makers cannot change that shared folder.
 - Stratos team's reports on the fighter version.
+- Production (13-Dec-2026, user: "put the pilot career on Stratos production"): not done by Claude. `main` (stratos.games) is locked; the Stratos team (Sahil, Sahariar, Sarfaraj or Mohua) releases staging to live at the Saturday release (next: 19-Dec-2026). Issue #33 on 13-Dec-2026 showed SkyForge "✅ goes live", but "hidden on live until Mohua passes it" (#109, phone home screen and goal). So the pilot career and everything since it reach stratos.games once Mohua passes #109 and the Saturday release runs.
 
 ## Can still be better
 
