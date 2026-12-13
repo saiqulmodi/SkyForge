@@ -11,7 +11,7 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
-### Pilot career (13-Dec-2026, web edition, not on Stratos)
+### Pilot career (13-Dec-2026, web edition)
 - User: "yes, start building the pilot career plan,before you finish: apply these changes to the career plan: merge ranks 4 and 5 into "Flight Lead (solo)"; change "Score 780" to a score the computer pilot actually reaches in your tests; change "5 kills from 5 missiles" to "5 kills from 6 missiles"; drop the bomb goal until a range run mode exists; landing goals use the LANDING PRACTICE button. No to options 2 and 3. Test that each rank can really be earned, phone and desktop, upright and sideways. No staging."
 - Six ranks, 25 goals (src/game/career.js):
   - **Student:** first kill; a round without flying into the ground; a round with no blackout; a 2-star landing in Landing practice.
@@ -55,6 +55,7 @@ Kept up to date with each round of work. Newest round first in "Done".
   - Screens checked at 1366x768, 390x844, 844x390 and 667x375, all with no scroll except the goal list scrolling inside the career screen: home (CAREER button), career screen at Instructor Pilot, landing result with "PROMOTED: INSTRUCTOR PILOT", and dogfight result after a first win that met 10 goals.
   - No console errors. tools tests all pass.
 - Not tested: a real phone, and flying the goals by hand.
+- On Stratos staging (13-Dec-2026, user: "yes, put the pilot career (2837d06) on Stratos staging"): index.html, src/game/career.js (new), src/game/dogfight.js and src/game/landingPractice.js copied from web/ into stratos-games-site `games/saiqulmodi-skyforge/` (game.json and preview.mp4 kept); staging commit d3ea5fc6. About 40 s later the staging site served the new page (CAREER button) and the same career.js as the build. Not yet checked loading in a browser on staging.
 
 ### Landing practice button (13-Dec-2026)
 - User: "not yet the career. First, only option 1 as a LANDING PRACTICE button: start 8 km out, lined up with a runway, so phone players can land. Test it on phone and desktop sizes, record in RECORD.md, commit and push, no staging." (Option 1 of the pilot career plan; the career itself is not built.)
@@ -274,7 +275,7 @@ Most useful first. "Needs the user" means it cannot be finished from this comput
 0. **Feel at real frame rate (needs the user): g effects, full-screen HUD, aerobatics, the RTB flare (3 stars in the 120 Hz test, 2 stars in the 1.5 FPS test browser).** The test browser runs at about 1.5 FPS, so the g build-up was checked by the test clock, not by eye.
 1. **Real phone test (needs the user).** All tests ran at phone sizes on a computer. Frame rate and feel on a real phone are unmeasured.
 2. **Easier landing on a phone.** Landing aid and a gentler touch stick near centre added 13-Dec-2026 (see Done). Still open: a real-phone feel test.
-3. **Goals to fly for.** Pilot career added 13-Dec-2026 (see Done; web edition, not on Stratos yet). Still open: a range run mode (the bomb goal waits for it), a daily route, fastest-lap rings.
+3. **Goals to fly for.** Pilot career added 13-Dec-2026 (see Done; on Stratos staging, d3ea5fc6). Still open: a range run mode (the bomb goal waits for it), a daily route, fastest-lap rings.
 4. **Ground up close and from high.** Fields and hills are procedural and look plain from high up. Better terrain colours and more villages, roads and trees would help, within phone limits.
 5. **More lifelike weapons and enemies.** Target drones on the range do not fight back. Enemy fighters with simple tactics would be the next step in the documents' roadmap.
 6. **Sound.** Engine, boom and warnings are synthesised. Recorded sounds would be richer but add download size.
