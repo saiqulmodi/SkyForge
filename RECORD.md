@@ -11,10 +11,15 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Flight path marker on phones (13-Dec-2026)
+- User: "yes 1, show the flight path marker on phones".
+- Phones keep the clean screen (HUD canvas still hidden, user 03-Nov-2026); a separate canvas (#phone-fpm, made in index.html, phones only) shows just the flight path marker, in the pilot view and the chase view. Same symbol and look as the HUD (src/hud/fighterHud.js: the marker code moved into flightPathMarker(), used by the full HUD and by the new drawPhoneFlightPathMarker()): green with a dark backing, held at the edge with an X when the jet is going off-screen, dimmed at dusk like the HUD. Not drawn on the home screen, the win / lose screen, in a crash, the fly-by / missile camera or replay. Desktop unchanged.
+- Tested in Chrome: phone 390x844 Low noon / High dusk, pilot and chase view; full dogfight won by the bot (101 s, 768), marker gone on the home and end screens and back after Play again; desktop 1366x768 dogfight won (116 s, 766) with the phone canvas hidden; no console errors.
+
 ### Flight path easier to see (13-Dec-2026)
 - User: "I can't see the flight path clearly in the game - it isn't as clear as it should be."
 - Found (Chrome, desktop 1366x768 and phone 390x844, Low / High, noon / dusk, compared with f5e72dc before the graphics upgrade): the HUD, map, top bar and trail code were not changed by the upgrade, but graphics step 2 made the horizon haze band taller and stronger (and added the sunset glow), and that is where the flight path sits in level flight. Things drawn by ADDING light washed out on it: the wing-tip ribbons (additive, 55 %), the glass HUD (additive, no outline), the future-path dots (5 px, no outline), near-white missile smoke. Top bar and map sit on dark panels and were not affected.
-- Phones never show the HUD canvas or cockpit panels (user's decision, 03-Nov-2026, src/core/touchControls.js), so on a phone the flight path is the future-path dots, the top bar, the map and the small 3D path view; this was not changed.
+- Phones never show the HUD canvas or cockpit panels (user's decision, 03-Nov-2026, src/core/touchControls.js), so on a phone the flight path is the future-path dots, the top bar, the map and the small 3D path view; this was not changed in this round (the flight path marker was added on phones next, see above).
 - Changes: src/hud/fighterHud.js - dark outline on all HUD symbols (screen and glass), thicker lines, the flight path marker drawn thicker over a dark backing stroke. src/aircraft/cockpitInterior.js - the glass HUD draws a dark copy of the symbols first, then the green added on top (bright as before, with a dark edge). src/fx/flightPath.js - future-path dots 12 px (were 5) with a dark rim, no fog; wing-tip ribbons wider and stronger with a dark edge strip under them, no fog. src/fx/ordnanceFx.js - missile smoke a little greyer and stronger.
 - Tested: before / after screenshots for each item at both sizes; full dogfight won by the bot on desktop (103 s, 770) and phone (90 s, 772); win screen and Play again; no console errors.
 

@@ -785,7 +785,7 @@
     import { CrashSequence } from './src/fx/crashSequence.js';
     import { FighterFx } from './src/fx/fighterFx.js';
     import { newPilotG, stepPilotG } from './src/physics/pilotG.js';
-    import { drawFighterHud, screenLayout } from './src/hud/fighterHud.js';
+    import { drawFighterHud, screenLayout, drawPhoneFlightPathMarker } from './src/hud/fighterHud.js';
     import { ManeuverPilot, ManeuverScore, predictPath, MANEUVERS } from './src/flight/maneuvers.js';
     import { FlightPathFx } from './src/fx/flightPath.js';
     import { ReturnPilot } from './src/flight/returnToBase.js';
@@ -1931,6 +1931,7 @@
       visuals.update(state.pos, state.ias);
       visuals.render();
       ctx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
+      pctx.clearRect(0, 0, phoneFpm.width, phoneFpm.height);   // replay: no live marker on phones
       ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center';
       ctx.fillText(`REPLAY  -${((replay.n - 1 - k) / 30).toFixed(1)} s   [/] stop`, hudCanvas.width / 2, 40);
       ctx.textAlign = 'left';
@@ -2144,6 +2145,13 @@
     // ==========================================
     const hudCanvas = document.getElementById('hud-canvas');
     const ctx = hudCanvas.getContext('2d');
+    // Phones (13-Dec-2026, user: "yes 1, show the flight path marker on phones"): the HUD canvas stays hidden on phones
+    // (clean screen, user 03-Nov-2026); this canvas shows only the flight path marker (drawPhoneMarker below)
+    const phoneFpm = document.createElement('canvas');
+    phoneFpm.id = 'phone-fpm';
+    phoneFpm.style.cssText = 'position:absolute;top:0;left:0;width:100%;pointer-events:none;display:none';
+    hudCanvas.after(phoneFpm);
+    const pctx = phoneFpm.getContext('2d');
 
     // Computer: the control bar sits under the 3D view, which gets the rest of the window
     const deckEl = document.getElementById('control-deck');
@@ -2156,6 +2164,7 @@
       hudCanvas.width = window.innerWidth;
       hudCanvas.height = h;
       hudCanvas.style.height = h + 'px';
+      phoneFpm.width = window.innerWidth; phoneFpm.height = h; phoneFpm.style.height = h + 'px';
       if (window.skyforgeVisuals && visuals.state) visuals.setQuality(visuals.state.quality, false);
       if (typeof pathMini !== 'undefined' && pathMini) pathMini.place(h);
     }
@@ -2165,6 +2174,7 @@
 
     initTouchControls(movingMap); // phones and tablets only: on-screen flight buttons, clean screen
     const touchPlay = isTouchPlay();
+    if (touchPlay) phoneFpm.style.display = 'block';
 
     // Altitude shown to the pilot: height above the ground under the aircraft, 0 on the ground (user, 03-Nov-2026).
     // Navigation and the autopilot keep working in height above sea level.
@@ -2317,8 +2327,18 @@
     };
     let hudLayout = null, hudLayoutKey = '';
 
+    let phoneLayout = null, phoneLayoutKey = '';
+    function drawPhoneMarker() {
+      pctx.clearRect(0, 0, phoneFpm.width, phoneFpm.height);
+      if (extCamShowing || currentAircraft !== 'fighter' || twoPlayer || crashFx.active) return;
+      const key = `${phoneFpm.width}x${phoneFpm.height}`;
+      if (key !== phoneLayoutKey) { phoneLayout = screenLayout(phoneFpm.width, phoneFpm.height, true, '#46ff8c'); phoneLayoutKey = key; }
+      drawPhoneFlightPathMarker(pctx, phoneLayout, fighterHudData(), projectToScreen);
+    }
+
     function drawAvionics() {
       ctx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
+      if (touchPlay) drawPhoneMarker();
       if (cameraMode === 'cockpit') return; // cockpit view uses the collimated HUD on the combiner glass
       if (extCamShowing) return;            // fly-by / missile camera: the picture only
       if (currentAircraft === 'fighter' && !twoPlayer && !crashFx.active) {

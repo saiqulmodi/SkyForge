@@ -110,38 +110,8 @@ export function drawFighterHud(ctx, L, d, proj) {
     ctx.stroke();
   }
 
-  // Flight path marker: where the aircraft is really going. Held at the edge (with an X) when it is outside the HUD.
-  const speed = d.vel.length();
-  if (speed > 15) {
-    let f = P(_v.copy(d.vel).divideScalar(speed));
-    if (f) {
-      const r = font * 0.6, m = r * 3;
-      const held = f[0] < clip.x + m || f[0] > clip.x + clip.w - m || f[1] < clip.y + m || f[1] > clip.y + clip.h - m;
-      const x = Math.max(clip.x + m, Math.min(clip.x + clip.w - m, f[0])), y = Math.max(clip.y + m, Math.min(clip.y + clip.h - m, f[1]));
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.moveTo(x - r, y); ctx.lineTo(x - 2.6 * r, y);
-      ctx.moveTo(x + r, y); ctx.lineTo(x + 2.6 * r, y);
-      ctx.moveTo(x, y - r); ctx.lineTo(x, y - 1.9 * r);
-      if (held) { ctx.moveTo(x - r * 0.7, y - r * 0.7); ctx.lineTo(x + r * 0.7, y + r * 0.7); ctx.moveTo(x + r * 0.7, y - r * 0.7); ctx.lineTo(x - r * 0.7, y + r * 0.7); }
-      // the flight path marker is the symbol you fly by: a dark backing stroke, then a thicker bright one (13-Dec-2026)
-      const lw0 = ctx.lineWidth, sc0 = ctx.strokeStyle;
-      ctx.lineWidth = lw0 * 1.6 + 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
-      ctx.stroke();
-      ctx.lineWidth = lw0 * 1.6; ctx.strokeStyle = sc0;
-      ctx.stroke();
-      ctx.lineWidth = lw0;
-      // AoA approach bracket (gear down, in the air): the flight path marker sits in the middle of the bracket at the
-      // approach angle of attack; marker high in the bracket = too slow, low = too fast (2 deg either side)
-      if (d.aoaBracket !== null && d.aoaBracket !== undefined && !d.onGround) {
-        const k = font * 0.55, cy = y + (d.aoaDeg - d.aoaBracket) * k, bx = x - 3.3 * r;
-        ctx.beginPath();
-        ctx.moveTo(bx + r * 0.6, cy - 2 * k); ctx.lineTo(bx, cy - 2 * k); ctx.lineTo(bx, cy + 2 * k); ctx.lineTo(bx + r * 0.6, cy + 2 * k);
-        ctx.moveTo(bx, cy); ctx.lineTo(bx + r * 0.4, cy);
-        ctx.stroke();
-      }
-    }
-  }
+  // Flight path marker (see flightPathMarker below)
+  flightPathMarker(ctx, L, d, P);
 
   // Steering cue to the next route point / runway: a diamond on the horizon in its direction (filled when held at the edge)
   if (d.nav && !d.nav.complete && !L.compact) {
@@ -305,6 +275,57 @@ function tape(ctx, L, value, tickStep, labelStep, x, side, midY, compact, suffix
   ctx.font = `bold ${Math.round(font * 1.15)}px monospace`;
   ctx.textAlign = 'center';
   ctx.fillText(String(Math.max(0, Math.round(value))) + suffix, x, midY + font * 0.42);
+}
+
+// Flight path marker: where the aircraft is really going. Held at the edge (with an X) when it is outside the HUD.
+// Used by the full HUD and, on phones, by drawPhoneFlightPathMarker (13-Dec-2026).
+function flightPathMarker(ctx, L, d, P) {
+  const { clip, font } = L;
+  const speed = d.vel.length();
+  if (speed > 15) {
+    let f = P(_v.copy(d.vel).divideScalar(speed));
+    if (f) {
+      const r = font * 0.6, m = r * 3;
+      const held = f[0] < clip.x + m || f[0] > clip.x + clip.w - m || f[1] < clip.y + m || f[1] > clip.y + clip.h - m;
+      const x = Math.max(clip.x + m, Math.min(clip.x + clip.w - m, f[0])), y = Math.max(clip.y + m, Math.min(clip.y + clip.h - m, f[1]));
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.moveTo(x - r, y); ctx.lineTo(x - 2.6 * r, y);
+      ctx.moveTo(x + r, y); ctx.lineTo(x + 2.6 * r, y);
+      ctx.moveTo(x, y - r); ctx.lineTo(x, y - 1.9 * r);
+      if (held) { ctx.moveTo(x - r * 0.7, y - r * 0.7); ctx.lineTo(x + r * 0.7, y + r * 0.7); ctx.moveTo(x + r * 0.7, y - r * 0.7); ctx.lineTo(x - r * 0.7, y + r * 0.7); }
+      // the flight path marker is the symbol you fly by: a dark backing stroke, then a thicker bright one (13-Dec-2026)
+      const lw0 = ctx.lineWidth, sc0 = ctx.strokeStyle;
+      ctx.lineWidth = lw0 * 1.6 + 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+      ctx.stroke();
+      ctx.lineWidth = lw0 * 1.6; ctx.strokeStyle = sc0;
+      ctx.stroke();
+      ctx.lineWidth = lw0;
+      // AoA approach bracket (gear down, in the air): the flight path marker sits in the middle of the bracket at the
+      // approach angle of attack; marker high in the bracket = too slow, low = too fast (2 deg either side)
+      if (d.aoaBracket !== null && d.aoaBracket !== undefined && !d.onGround) {
+        const k = font * 0.55, cy = y + (d.aoaDeg - d.aoaBracket) * k, bx = x - 3.3 * r;
+        ctx.beginPath();
+        ctx.moveTo(bx + r * 0.6, cy - 2 * k); ctx.lineTo(bx, cy - 2 * k); ctx.lineTo(bx, cy + 2 * k); ctx.lineTo(bx + r * 0.6, cy + 2 * k);
+        ctx.moveTo(bx, cy); ctx.lineTo(bx + r * 0.4, cy);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+// Phones (13-Dec-2026, user: "yes 1, show the flight path marker on phones"): phones keep the clean screen with no HUD
+// (user, 03-Nov-2026) except this one symbol, drawn with the same look as the full HUD on its own canvas.
+export function drawPhoneFlightPathMarker(ctx, L, d, proj) {
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = L.color;
+  ctx.lineWidth = L.lw;
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = d.dim ? 0.7 : 1;   // dimmer at dusk, as the full HUD
+  ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4;
+  ctx.beginPath(); ctx.rect(L.clip.x, L.clip.y, L.clip.w, L.clip.h); ctx.clip();
+  flightPathMarker(ctx, L, d, proj);
+  ctx.restore();
 }
 
 // Layout for the full-screen HUD in the chase view (compact on a phone)
