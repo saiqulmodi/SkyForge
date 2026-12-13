@@ -11,6 +11,11 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Both flight path fixes on Stratos staging, checked (13-Dec-2026)
+- User: "yes, rebuild the web edition and put both flight path fixes (c5376f7 and c839124) on Stratos staging, then check it loads on phone and desktop".
+- `python tools/build_web.py` (2.3 MB). The fresh web/ matched stratos-games-site `games/saiqulmodi-skyforge/` file for file, apart from that folder's own game.json and preview.mp4, which are kept on purpose. Both fixes had already gone to staging in the earlier session (staging commits 43e5dc80 "flight path easier to see" and 1dc05845 "flight path marker on phones"), so nothing new was copied or pushed to stratos-games-site.
+- Checked on https://stratos-family-staging.vercel.app/games/saiqulmodi-skyforge/ in Chrome, using frames on the staging page at 1366x768 (desktop) and 390x844 (phone, set to report a touch screen): the new files are served (drawPhoneFlightPathMarker, #phone-fpm); the home screen fits with no scroll on both; after Play the phone shows the green flight path marker with its dark backing and no HUD, and the desktop shows the full HUD with the phone canvas hidden; no console errors in either frame. The test browser ran at about 1 FPS (software renderer), so speed was not measured.
+
 ### Flight path marker on phones (13-Dec-2026)
 - User: "yes 1, show the flight path marker on phones".
 - Phones keep the clean screen (HUD canvas still hidden, user 03-Nov-2026); a separate canvas (#phone-fpm, made in index.html, phones only) shows just the flight path marker, in the pilot view and the chase view. Same symbol and look as the HUD (src/hud/fighterHud.js: the marker code moved into flightPathMarker(), used by the full HUD and by the new drawPhoneFlightPathMarker()): green with a dark backing, held at the edge with an X when the jet is going off-screen, dimmed at dusk like the HUD. Not drawn on the home screen, the win / lose screen, in a crash, the fly-by / missile camera or replay. Desktop unchanged.
