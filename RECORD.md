@@ -278,6 +278,7 @@ Kept up to date with each round of work. Newest round first in "Done".
 - Front-page hover clip: new clip made 04-Nov (`stratos-preview.mp4`, 480 x 300, 6 s, same format as the others). Sahariar or Sahil needs to put it in as `assets/previews/saiqulmodi-skyforge.mp4`, because makers cannot change that shared folder.
 - Stratos team's reports on the fighter version.
 - Production (13-Dec-2026, user: "put the pilot career on Stratos production"): not done by Claude. `main` (stratos.games) is locked; the Stratos team (Sahil, Sahariar, Sarfaraj or Mohua) releases staging to live at the Saturday release (next: 19-Dec-2026). Issue #33 on 13-Dec-2026 showed SkyForge "✅ goes live", but "hidden on live until Mohua passes it" (#109, phone home screen and goal). So the pilot career and everything since it reach stratos.games once Mohua passes #109 and the Saturday release runs.
+- Issue #109 checked (13-Dec-2026, user: "check issue #109 status for SkyForge"): still OPEN, no comments since Mohua opened it on 20-Nov-2026, SkyForge box not ticked. Mohua asked to be told "publish" when it is fixed; nobody has told her yet on the issue. The hold is in stratos-games-site `site.json` `hidden_on_live` ("SkyForge: no home screen or goal on a phone (#109)", added by mody-sahariar1 on 30-Nov-2026, #120). The fix itself (home screen, goal, big Play button) is on staging since Round 5, 12-Dec-2026.
 
 ## Can still be better
 
