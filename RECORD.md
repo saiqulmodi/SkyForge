@@ -11,6 +11,23 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Phone HUD (13-Dec-2026, web edition, phones)
+- User: "yes, make the HUD clearer on phones" (the proposal: a small HUD on the see-through phone canvas, in the free middle of the screen only, never over the touch controls).
+- What phones now show, in the pilot view and the chase view (src/hud/fighterHud.js drawPhoneHud() and phoneHudLayout(), drawn by drawPhoneMarker() in index.html on the #phone-fpm canvas, which ignores touches):
+  - horizon and pitch ladder every 10 deg with numbers (dashed below the horizon);
+  - heading strip at the top centre;
+  - bank arc under it, with a pointer to the sky and the bank in degrees from 5 deg;
+  - speed (KT) and altitude (FT, R near the ground) in boxes, left and right;
+  - the flight path marker as before.
+- Free area, measured with the controls of src/core/touchControls.js:
+  - Upright (390x844): from under the map and the path view (202 px) to above the buttons (246 px from the bottom).
+  - Sideways (844x390): from the path view (172 px) to the fire buttons (252 px from the right), and from under the top bar to above the left buttons.
+  - The ladder stays below the bank arc and between the two boxes.
+- Sharper on high-density screens: the phone canvas now holds up to 2 pixels per screen pixel (phoneDpr). Desktop is unchanged; the full HUD canvas still stays hidden on phones.
+- Not on the phone HUD (kept off to leave the view clear): g, Mach, fuel (in the top bar), weapon text.
+- Tested in Chrome (web edition, phone frames, touch mode, pilot view; before = ca3a7a3, after = this build): before/after pictures upright and sideways in level flight, a 60 deg bank, a 17 deg climb (bright sky) and a 16 deg dive (ground), with the controls' outlines drawn in. Nothing is drawn over the controls, the top bar, the map or the path view.
+- Also tested on the upright frame: a dogfight won by the test pilot (5 of 5, score 774; the end screen covers the HUD and the home screen is clean); landing practice, SMOOTH LANDING 3 stars 119 fpm. No game errors (the only error was from the test helper loading three.js); tools tests all pass; test storage removed from Chrome.
+
 ### FUEL warning counts from the round's fuel (13-Dec-2026, both editions)
 - User: "yes, make the FUEL warning count from the round's fuel".
 - src/hud/fighterHud.js: the flashing FUEL warning now uses the same percent as the HUD fuel reading (fuelReadPct: the round's 2,400 kg in a dogfight, the full 8,200 kg otherwise), rounded the same way. So it comes on exactly when the reading turns red at 14 %. Before, in a dogfight it came on at 1,230 kg, about half of the round's fuel. The cockpit engine screen (its own full-tank percent) is not changed.
@@ -37,7 +54,7 @@ Kept up to date with each round of work. Newest round first in "Done".
   - dark outline blur 4 -> 7, and the dark copy under the symbols 0.6 -> 0.8 (glass.backOpacity).
 - Fixed on the way: the pitch-ladder numbers sat at 8.6 deg off centre, past the glass edge, so they were always cut off in the cockpit. On the glass the rungs now reach 4.5 deg, with the numbers at 5.8 deg (L.ladder), and the numbers show. The weapon lines (ARM / stores / flares) ran off the left edge of the glass; they are now left-aligned inside it (L.wpnLeft), and damage moved to the right side.
 - Readings on the HUD: pitch ladder, bank scale with pointer, heading tape, speed, altitude, G (with MAX), Mach, angle of attack, climb rate, flight path marker, weapon / target info. Fuel: at that time only a flashing FUEL warning under 15 %; the fuel reading was added next, after the user's yes (see above).
-- Phones: not changed (no cockpit panels and no HUD on phones; only the flight path marker). A proposal was given to the user and is waiting for a yes.
+- Phones: not changed in this round (no cockpit panels and no HUD on phones; only the flight path marker). A proposal was given to the user; the phone HUD was added later, after the user's yes (see "Phone HUD" above).
 - Tested in Chrome (web edition, desktop 1366x768, cockpit view): before/after pictures in level flight, a 60 deg bank, a 17-20 deg climb (bright sky) and a 15-17 deg dive (ground); a dogfight (2.5 min, gun fired; this round the test pilot shot no jet, and the change touches drawing only); landing practice (SMOOTH LANDING, 3 stars, 109 fpm). No console errors; tools tests all pass; test storage removed from Chrome. Sunset and haze were not pictured separately.
 
 ### Chase camera: the jet leans into turns (13-Dec-2026, both editions)
@@ -116,7 +133,7 @@ Kept up to date with each round of work. Newest round first in "Done".
 ### Landing practice button (13-Dec-2026)
 - User: "not yet the career. First, only option 1 as a LANDING PRACTICE button: start 8 km out, lined up with a runway, so phone players can land. Test it on phone and desktop sizes, record in RECORD.md, commit and push, no staging." (Option 1 of the pilot career plan; the career itself is not built.)
 - Web edition home screen: a LANDING PRACTICE button under PLAY. It starts a fresh fighter (full tanks, no damage, enemy jets off) on an 8 km final on a 3 deg glide path, lined up with the active runway (VOBL 09L), at the fighter's approach speed (160 kt), using the game's own startApproach(). The gear starts up, as in the dogfight air start, and comes down by itself below 300 ft. Phones also get the landing aid (13-Dec-2026) in the last 15 m.
-- A top bar while flying it (same look as the dogfight's, blue edge): runway name, distance to the runway start, height above the runway and sink rate (green under 600 fpm, red over 900). Phones hide the HUD and the game's centre messages, so this bar is the phone player's guide.
+- A top bar while flying it (same look as the dogfight's, blue edge): runway name, distance to the runway start, height above the runway and sink rate (green under 600 fpm, red over 900). Phones hide the HUD and the game's centre messages, so this bar is the phone player's guide (from 13-Dec-2026 phones also have a small HUD, see "Phone HUD" above).
 - Result screen (#lp-end): after a landing (shown 4 s after touchdown): SMOOTH / NORMAL / FIRM LANDING with stars, sink rate, touchdown point and the star rule; after a crash: CRASHED with a plain reason and a tip (too hard, wing touched, nose first, too fast, off the runway); more than 12 km from the runway: PRACTICE OVER. Buttons: TRY AGAIN, PLAY DOGFIGHT, HOME. The jet goes back to the runway behind the screen.
 - New file src/game/landingPractice.js; index.html: the button, #lp-end, #lp-bar and their styles, practice.onLanded() in onTouchdown, practice.onCrash() in crash(), and the start / stop / status setup next to the dogfight's. Landings in practice count like any landing (stars total and streak, Stratos level_complete with the airport, as before for any flight). The full edition is unchanged (it already has APPROACH [L]).
 - Short screens (height 520 px or less, phones held sideways): LANDING PRACTICE and HOW TO FLY sit side by side and three small gaps are trimmed, so the home screen fits with no scroll (before this change it was 3 px too tall at 667x375).
@@ -151,7 +168,7 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ### Flight path marker on phones (13-Dec-2026)
 - User: "yes 1, show the flight path marker on phones".
-- Phones keep the clean screen (HUD canvas still hidden, user 03-Nov-2026); a separate canvas (#phone-fpm, made in index.html, phones only) shows just the flight path marker, in the pilot view and the chase view. Same symbol and look as the HUD (src/hud/fighterHud.js: the marker code moved into flightPathMarker(), used by the full HUD and by the new drawPhoneFlightPathMarker()): green with a dark backing, held at the edge with an X when the jet is going off-screen, dimmed at dusk like the HUD. Not drawn on the home screen, the win / lose screen, in a crash, the fly-by / missile camera or replay. Desktop unchanged.
+- Phones keep the clean screen (HUD canvas still hidden, user 03-Nov-2026); a separate canvas (#phone-fpm, made in index.html, phones only) shows just the flight path marker, in the pilot view and the chase view (from 13-Dec-2026 it also holds the small phone HUD, see "Phone HUD" above). Same symbol and look as the HUD (src/hud/fighterHud.js: the marker code moved into flightPathMarker(), used by the full HUD and by the new drawPhoneFlightPathMarker()): green with a dark backing, held at the edge with an X when the jet is going off-screen, dimmed at dusk like the HUD. Not drawn on the home screen, the win / lose screen, in a crash, the fly-by / missile camera or replay. Desktop unchanged.
 - Tested in Chrome: phone 390x844 Low noon / High dusk, pilot and chase view; full dogfight won by the bot (101 s, 768), marker gone on the home and end screens and back after Play again; desktop 1366x768 dogfight won (116 s, 766) with the phone canvas hidden; no console errors.
 
 ### Flight path easier to see (13-Dec-2026)
