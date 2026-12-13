@@ -12,6 +12,8 @@
 // RWR: every emitter looking at the player (S = SAM, F = fighter) with search / track / lock, and M for each missile
 // coming at the player. Threats only engage the fighter, in the air, with threats switched on.
 import * as THREE from 'three';
+import { buildFighterBody } from '../aircraft/fighterBody.js';
+import { registerDetail } from '../render/visuals.js';
 
 const G = 9.81;
 const DEG = Math.PI / 180;
@@ -22,7 +24,20 @@ const _q = new THREE.Quaternion();
 const _z = new THREE.Vector3(0, 0, 1);
 const UP = new THREE.Vector3(0, 1, 0);
 
+// Graphics step 5 (13-Dec-2026): enemy jets use the smoother player-jet body in dark grey with red fins on Medium / High
+// / Ultra (src/aircraft/fighterBody.js); Low keeps this simple jet. Both are the same size; the hit radius is unchanged.
 function jetMesh(body, accent) {
+  const simple = simpleJetMesh(body, accent);
+  const smooth = buildFighterBody({ skin: body, dark: 0x2c3036, fin: accent, metal: 0.12 }).group;
+  smooth.scale.setScalar(1.25);   // the simple jet is ~16 m long, the fighter body ~12 m
+  // dark grey, not sky-blue: weaker sky reflections and clear coat on the enemy paint (red fins stay bright)
+  smooth.traverse((m) => { if (m.isMesh && m.material.isMeshPhysicalMaterial && m.material.color.getHex() !== accent) { m.material.envMapIntensity = 0.35; m.material.clearcoat = 0.08; } });
+  const g = new THREE.Group();
+  g.add(simple, smooth);
+  registerDetail(simple, smooth);
+  return g;
+}
+function simpleJetMesh(body, accent) {
   const g = new THREE.Group();
   const mb = new THREE.MeshStandardMaterial({ color: body, roughness: 0.5, metalness: 0.25, flatShading: true });
   const ma = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.6 });

@@ -1,6 +1,8 @@
 ﻿import * as THREE from 'three';
 import { addSurface, addGearLeg, deflectSurfaces, disposeObject } from './airframeKit.js';
 import { makeStoreMesh, STATIONS as STORE_STATIONS } from '../combat/fighterWeapons.js';
+import { buildFighterBody } from './fighterBody.js';
+import { registerDetail, unregisterDetail } from '../render/visuals.js';
 
 export function createFighter() {
   const fighterGroup = new THREE.Group();
@@ -145,6 +147,15 @@ export function createFighter() {
     return glow;
   });
 
+  // Graphics step 5 (13-Dec-2026): everything above is the old body, kept for Low; Medium / High / Ultra show the
+  // smoother metal body from fighterBody.js (same outline and part positions). Moving parts below are shared.
+  const simpleBody = new THREE.Group();
+  simpleBody.name = 'fighter_body_simple';
+  while (fighterGroup.children.length) simpleBody.add(fighterGroup.children[0]);
+  const smooth = buildFighterBody({ glowMat: burnerMat });
+  fighterGroup.add(simpleBody, smooth.group);
+  registerDetail(simpleBody, smooth.group);
+
   // ---- Fleet contract wrapper ----
   // The stealth model above is built nose towards +Z; the flight loop flies nose towards -Z,
   // so it is turned 180 degrees inside an outer group. Its look is unchanged.
@@ -284,6 +295,7 @@ export function createFighter() {
     },
 
     dispose() {
+      unregisterDetail(simpleBody);
       disposeObject(mesh);
     }
   };

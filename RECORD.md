@@ -11,6 +11,16 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Graphics step 5 (branch `graphics`, 13-Dec-2026): the jet model - FALLBACK used, nothing downloaded
+- User's rules (one pre-approved download): CC0 / CC-BY only, separate control surfaces + gear + weapon points, < ~50k triangles, < 3 MB, modern fighter; if none meets rules 1-3, no download and rebuild the code-made jet instead.
+- Checked: the free CC0 jets that download without an account (mint.gg "Modern Fighter Jet", 19,894 tris, and "Fighter Jet Low Poly") are single static meshes (no separate surfaces, gear or pylons); jets with separate parts were paid (CGTrader, Fab) or behind a sign-in. So no model, loader or texture was downloaded; no CREDITS change needed.
+- Fallback (new src/aircraft/fighterBody.js): the stealth fighter rebuilt smooth (fuselage resampled with curves to 32 x 29 points, rounded intakes with dark mouths, smoother canopy with a frame, rounded wing / fin / tail edges, 32-sided polished nozzles with liner, lip ring and the engine glow disc), metal paint with a light clear coat that reflects the sky, panel lines kept. Same outline, sizes and part positions, so control surfaces, gear, stores, missile launch points, flames and flight numbers are unchanged. ~6,000 triangles.
+- Quality: Medium / High / Ultra show the new body; Low keeps the old body (src/render/visuals.js registerDetail switches both on every quality change; fighter.js keeps the old body as fighter_body_simple). Nothing loads, so there is nothing to time out.
+- Enemy jets (src/combat/threats.js): same new body, 1.25x, dark grey with red fins and weak reflections (so they read grey, as How to Fly says); Low keeps the old enemy jet. The wreck effect clones whichever body is showing.
+- visuals.enhanceAircraft no longer caps metalness for materials marked userData.sfMetal (the new metal paint).
+- Tested in Chrome (bench copies, frames driven by a timer because Chrome throttled the hidden window to 1.5 fps): chase, cockpit, fly-by and replay views; elevons and gear unchanged; IR missile leaves the wing-tip rail; full dogfight won by the new-player bot on phone-size Medium (95 s, 770) and desktop Ultra (76 s, 776); Play again starts a new round; wreck effect works; no console errors.
+- Render time, old (step 4) vs new, measured back to back in the same session (the PC's GPU was slower than in steps 1-4, so these are lower than earlier tables): desktop 1366x768 Low 39 / 34, Medium 32 / 32, High 22 / 18, Ultra 18 / 18 max fps; phone 390x844 Low 81 / 93, Medium 58 / 59, High 32 / 28, Ultra 25 / 21. Low is the same jet in both, so +-10 % is noise; High / Ultra may cost ~10 % (clear-coat paint). Load to PLAY ready 1.2-3.1 s (old 1.5-2.4 s).
+
 ### Graphics step 4 (branch `graphics`, 13-Dec-2026): effects
 - User: "Step 3 approved, go for step 4 (effects)". No downloads.
 - Shot-down jets (new src/fx/wreckFx.js, hooked in index.html onDestroyed): before, the jet just vanished in a few orange dots. Now a copy of it falls away tumbling and on fire with a black smoke trail, six pieces break off, and it blows up where it hits the ground (all levels; Low uses half the puffs). Guarded so it can never stop a kill from counting in the dogfight.

@@ -7,7 +7,14 @@ import { isTouchPlay } from '../core/touchControls.js';
 // Add-ons come from the official three.js examples of the same pinned version (0.160.0).
 // No cloud layers on purpose: the user wants clear, unobstructed views.
 
-export const gfx = { aniso: 8, terrainRing: 3 }; // filled from the renderer; read by modules that make textures (terrainRing: src/world/terrain.js)
+export const gfx = { aniso: 8, terrainRing: 3, quality: null };
+
+// Graphics step 5 (13-Dec-2026): airframes with two bodies (old simple one for Low, smoother metal one for Medium and up).
+// registerDetail(simple, smooth): the pair is switched now and on every quality change. gfx.quality null = not set yet.
+const detailPairs = new Map();
+function applyDetail(simple, smooth) { const hi = gfx.quality !== 'low'; simple.visible = !hi; smooth.visible = hi; }
+export function registerDetail(simple, smooth) { detailPairs.set(simple, smooth); applyDetail(simple, smooth); }
+export function unregisterDetail(simple) { detailPairs.delete(simple); } // filled from the renderer; read by modules that make textures (terrainRing: src/world/terrain.js)
 
 // Graphics step 2 (12-Dec-2026, user: "a sun that slowly moves, sunset colours, stronger horizon haze"; clouds: "keep sky clear").
 // A clock runs at CLOCK_SPEED x real time from the chosen time of day and stops at dusk (no night). The sun rises in the
@@ -518,7 +525,9 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
       try { localStorage.setItem('skyforge.quality', tier); } catch (e) { /* storage blocked */ }
     }
     gfx.terrainRing = longView() ? HIGH_RING : 3;   // phones and Low / Medium: never more ground than before
-    GROUND_Q.value = tier === 'low' ? 0 : 1;         // step 3: sunlit ground relief and the second swell layer
+    GROUND_Q.value = tier === 'low' ? 0 : 1;
+    gfx.quality = tier;
+    detailPairs.forEach((smooth, simple) => applyDetail(simple, smooth));   // step 5: jet bodies         // step 3: sunlit ground relief and the second swell layer
     scene.fog.density = fogDensity();
     const ratio = phone && tier === 'low' ? phoneLowRatio : q.ratio;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratio));
@@ -614,7 +623,7 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
         if (inCockpit.has(o) || m.userData.sfDone) continue;
         m.userData.sfDone = true;
         const glass = m.roughness <= 0.2;
-        if (!glass && m.metalness < 0.7) m.metalness = Math.min(m.metalness, 0.3); // painted skin is not bare metal
+        if (!glass && m.metalness < 0.7 && !m.userData.sfMetal) m.metalness = Math.min(m.metalness, 0.3); // painted skin is not bare metal (step 5: metal paint kept)
         m.envMapIntensity = glass ? 1.3 : 0.9;
         if (!glass && !m.map && !m.flatShading) {
           m.map = panelTex;
