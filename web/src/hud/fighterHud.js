@@ -244,7 +244,10 @@ export function drawFighterHud(ctx, L, d, proj) {
   if (d.stalled) warn.push('STALL');
   if (d.overspeed) warn.push('OVSPD');
   if (d.limiterOff) warn.push('LIM OFF');
-  if (d.fuelPct !== undefined && d.fuelPct < 15) warn.push('FUEL');
+  // 13-Dec-2026 (user: "yes, make the FUEL warning count from the round's fuel"): the same percent as the HUD fuel
+  // reading (fuelReadPct: the round's fuel in a dogfight, else the full tank), so the warning and the red reading agree
+  const warnFuel = d.fuelReadPct !== undefined ? d.fuelReadPct : d.fuelPct;
+  if (warnFuel !== undefined && Math.round(warnFuel) < 15) warn.push('FUEL');   // rounded like the reading: on when it shows 14 % (red)
   if (warn.length && (flash(d.nowMs) || warn[0] === 'LIM OFF')) {
     ctx.font = `bold ${Math.round(font * 1.1)}px monospace`;
     ctx.fillStyle = d.stalled || d.overspeed ? '#ff5a4f' : col;

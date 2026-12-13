@@ -11,12 +11,21 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### FUEL warning counts from the round's fuel (13-Dec-2026, both editions)
+- User: "yes, make the FUEL warning count from the round's fuel".
+- src/hud/fighterHud.js: the flashing FUEL warning now uses the same percent as the HUD fuel reading (fuelReadPct: the round's 2,400 kg in a dogfight, the full 8,200 kg otherwise), rounded the same way. So it comes on exactly when the reading turns red at 14 %. Before, in a dogfight it came on at 1,230 kg, about half of the round's fuel. The cockpit engine screen (its own full-tank percent) is not changed.
+- Tested in Chrome (web edition, desktop 1366x768), from the text the HUD drew:
+  - Dogfight: 50 % gives "FUEL 50%" green and no warning (before this change the warning was on); 14.6 % gives "FUEL 15%" amber and no warning; 14 % gives "FUEL 14%" red with FUEL flashing. Same in the cockpit and chase views.
+  - Landing practice: 1,200 kg gives "FUEL 15%" and the warning; 3,000 kg gives "FUEL 37%" and no warning.
+  - Landing practice from a fresh load: SMOOTH LANDING, 3 stars, 106 fpm.
+  - No console errors; tools tests all pass; test storage removed from Chrome.
+
 ### HUD fuel reading (13-Dec-2026, both editions, desktop HUD)
 - User: "yes, add the fuel reading to the HUD".
 - "FUEL 62%" under the climb rate, on the right (src/hud/fighterHud.js). It is green, amber under 25 % and red under 15 %. It shows on the cockpit glass (right-aligned so it stays on the glass) and on the chase-view HUD. Phones are not changed (no HUD there).
 - In a dogfight round the percent counts from the round's fuel (2,400 kg, DF_FUEL_KG via dogfightFuelKg in index.html), so it matches the top bar ("Fuel 100%" = "FUEL 100%"). Outside a round it counts from the full 8,200 kg (the same as the cockpit fuel page). New HUD data field: fuelReadPct.
 - Tested in Chrome (web edition, desktop 1366x768): dogfight start 100 % (bar 100 %); fuel set to 20 % (amber), 10 % (red, also in the chase view) and 70 % (bar 70 %); landing practice from a fresh load, SMOOTH LANDING 3 stars 109 fpm (the build before this change: 108 fpm). Before that, two practice runs of the new build, in a test frame that had just played a dogfight and lost its browser connection, touched down off the runway. From a fresh load the same build and the build before the change both landed with 3 stars. No console errors; tools tests all pass; test storage removed from Chrome.
-- Not changed: the flashing FUEL warning still uses the full 8,200 kg, so in a dogfight it comes on at about half the round's fuel.
+- At that time the flashing FUEL warning still used the full 8,200 kg (in a dogfight it came on at about half the round's fuel); changed next, after the user's yes (see above).
 
 ### Cockpit view: lower panel, clearer HUD (13-Dec-2026, fighter cockpit, desktop)
 - User: "improve the cockpit view. 1. Cockpit instrument panel: move it a little lower on screen, so I see more of the sky and the view ahead. Keep the instruments readable. 2. HUD (head-up display): make it more prominent and clearly visible against bright sky, haze, sunset and ground ... 3. Phones: ... wait for my yes before changing phones." No staging.
