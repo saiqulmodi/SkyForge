@@ -11,6 +11,12 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Phone HUD and the other 13-Dec changes on Stratos staging (13-Dec-2026)
+- User: "yes, put the phone HUD on Stratos staging". Asked whether to send the phone HUD alone or the whole current build; the user chose "All 5 changes": phone HUD, chase camera, cockpit panel and HUD, HUD fuel reading, FUEL warning (build d005922).
+- stratos-games-site, branch staging, commit 167aa745: games/saiqulmodi-skyforge/ index.html, src/aircraft/cockpitInterior.js, src/hud/fighterHud.js, src/hud/weaponsHud.js (the folder's own game.json and preview.mp4 kept; the user's untracked files in that repo not added).
+- Checked on https://stratos-family-staging.vercel.app/games/saiqulmodi-skyforge/: the new code is served. Phone frame (390x844, touch): dogfight starts and the phone HUD is drawn between the map and the controls. Desktop frame (1366x768): dogfight starts with the new cockpit panel and HUD. No console errors; test storage removed.
+- Production: still waiting for the Stratos team's Saturday release and issue #109 (see "Waiting on the Stratos team").
+
 ### Phone HUD (13-Dec-2026, web edition, phones)
 - User: "yes, make the HUD clearer on phones" (the proposal: a small HUD on the see-through phone canvas, in the free middle of the screen only, never over the touch controls).
 - What phones now show, in the pilot view and the chase view (src/hud/fighterHud.js drawPhoneHud() and phoneHudLayout(), drawn by drawPhoneMarker() in index.html on the #phone-fpm canvas, which ignores touches):
