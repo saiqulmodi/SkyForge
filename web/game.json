@@ -5,6 +5,6 @@
   "github": "saiqulmodi",
   "coins": { "spend": false, "why": "A crash is the lesson and the flight restarts at the runway for free; there is no one-use help to sell." },
   "one_line": "Shoot down 5 enemy jets before your fuel runs out, in a 3D fighter jet over real South India.",
-  "how_to_play": "Press Play: you start in the air. Follow the bar at the top to the nearest enemy jet, point your nose at it and fire a missile; turn hard when a missile comes at you (flares go off by themselves). Phone: STEER stick and labelled buttons. Computer: S/W nose up/down, A/D roll, Shift/Ctrl power, F missile, Space gun, U flares. Landing practice: tap LANDING PRACTICE to start 8 km out, lined up with the runway, and touch down gently for 3 stars.",
+  "how_to_play": "Press Play: you start in the air. Follow the bar at the top to the nearest enemy jet, point your nose at it and fire a missile; turn hard when a missile comes at you (flares go off by themselves). Phone: STEER stick and labelled buttons. Computer: S/W nose up/down, A/D roll, Shift/Ctrl power, F missile, Space gun, U flares. Landing practice: tap LANDING PRACTICE to start 8 km out, lined up with the runway, and touch down gently for 3 stars. Pilot career: tap CAREER to see your rank and the goals for the next one, from Student to Instructor Pilot.",
   "description": "A 3D fighter jet game on real flight physics over real South India terrain: shoot down 5 enemy jets before your fuel runs out. The full Stratos page text is kept in stratos-games-site/games/saiqulmodi-skyforge/game.json."
 }
