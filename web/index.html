@@ -378,6 +378,7 @@
   .deck-arrow { display: none !important; }
   /* 03-Nov-2026 (user): no write-up in the centre of the screen on any version (warning sounds stay) */
   #flight-msg, #track-cue, #audio-banner { display: none !important; }
+  #btn-trainer, #btn-heli { display: none !important; }   /* hidden 25-Dec-2026 (user): see HIDDEN_AIRCRAFT */
   /* Web edition: the fighter only */
   body[data-edition="web"] #btn-trainer, body[data-edition="web"] #btn-airliner, body[data-edition="web"] #btn-heli { display: none !important; }
 </style>
@@ -1456,7 +1457,11 @@
 
     const WEB_EDITION = document.querySelector('meta[name="skyforge-edition"]').content === 'web';
     document.body.dataset.edition = WEB_EDITION ? 'web' : 'full';
+    // Hidden, not deleted (25-Dec-2026, user: "hide the helicopter and trainer"): no button, no gamepad step, and any
+    // request for one opens the fighter. Player 2's list: ORDER in src/multiplayer/wingman.js.
+    const HIDDEN_AIRCRAFT = ['trainer', 'heli'];
     window.selectAircraft = (type) => {
+      if (HIDDEN_AIRCRAFT.includes(type)) type = 'fighter';
       if (type === currentAircraft) return;
       if (WEB_EDITION && type !== 'fighter') return;   // the web edition is the fighter only
       aircraft = fleet.switchTo(type);
@@ -2024,7 +2029,7 @@
       const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter((g) => g && g.connected).length : 0;
       flightMsg(twoPlayer ? `2 PLAYERS ON - P2 uses controller 2${pads < 2 ? ` (connect a second pad: ${pads} found)` : ''}. P2: D-pad < > aircraft, X gun, \u25A1 missile, Options = rejoin P1` : '2 PLAYERS OFF', '#fbbf24', 6000);
     };
-    const FLEET_ORDER = ['trainer', 'airliner', 'fighter', 'heli'];
+    const FLEET_ORDER = ['trainer', 'airliner', 'fighter', 'heli'].filter((id) => !HIDDEN_AIRCRAFT.includes(id));
     let lastGunShotMs = 0;
 
     const padNote = document.createElement('div');
@@ -2525,8 +2530,9 @@
 
     // Fighter HUD data (both views): src/hud/fighterHud.js
     const hudData = { fighterHud: false };
+    const NO_FIGHTER_HUD = { fighterHud: false };   // other aircraft: never the fighter's last readings (25-Dec-2026: they froze the airliner's screens)
     function fighterHudData() {
-      if (currentAircraft !== 'fighter') { hudData.fighterHud = false; return hudData; }
+      if (currentAircraft !== 'fighter') return NO_FIGHTER_HUD;
       const altFt = heightAboveGroundFt();
       Object.assign(hudData, {
         fighterHud: true, q: bodyQuat, vel: state.vel, yaw: state.rot.y, bankDeg: -state.rot.z * 180 / Math.PI,

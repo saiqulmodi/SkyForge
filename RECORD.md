@@ -11,13 +11,19 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Web edition rebuilt with the faster cockpit (25-Dec-2026)
+- User: "yes, build web/ with the faster cockpit". Built with python tools/build_web.py (2.4 MB). NOT on Stratos: staging and production still have the build before this.
+- Changed in web/: index.html, src/aircraft/cockpitInterior.js, src/aircraft/cockpit_instruments.js, src/multiplayer/wingman.js. Besides the cockpit, the build carries the same-day root changes (helicopter / trainer hidden, airliner readings), which change nothing a player sees in the fighter-only edition.
+- Tested in Chrome, desktop 1366x768 and an emulated 390x844 touch screen: home screen, dogfight start, landing practice start, fighter only; no page errors.
+- FPS in a dogfight, cockpit view, hidden Chrome on the AMD Radeon chip, laptop on battery at about 16 %, where Chrome seemed to stop at 30: Low 18.5 -> 30, Medium 18.1 -> 30, High 13.9 -> 25.3. Emulated phone with a 4x slower CPU: 11.8 -> 12.0, no change.
+
 ### Airliner cockpit shows its own readings (25-Dec-2026, full edition)
 - User: "yes, fix the airliner readings, retest, commit both locally". No push.
 - The airliner's speed, altitude, heading, climb rate and Mach were frozen at the fighter's last values (0 from a fresh start) since 09-Nov-2026: fighterHudData() in index.html gave other aircraft the fighter's old data, which replaced their own. They now get only { fighterHud: false }.
 - Tested in Chrome, desktop and an emulated phone size, fresh start and after flying the fighter: every redraw of the main screen and the HUD within 1 kt and 1 ft of the true value; the same check fails on the old build. 22 menu / gamepad / take-off checks and the tools tests pass.
 
 ### Cockpit view about twice as fast on computers (25-Dec-2026, full edition)
-- User: "make the cockpit screen fix in the full edition of SkyForge". No push. web/ not rebuilt; its next build will include this.
+- User: "make the cockpit screen fix in the full edition of SkyForge". web/ rebuilt with it the same day (see "Web edition rebuilt with the faster cockpit").
 - Cause: the HUD glass and the cockpit screens were drawn by the graphics chip and copied into the 3D view many times a second, and each copy made the chip wait. src/aircraft/cockpitInterior.js (CombinerHud) and src/aircraft/cockpit_instruments.js (CockpitMfdSet) now use willReadFrequently, so the CPU draws them. Same drawing, same rate.
 - Computers only (isTouchPlay): phones never show the cockpit, and the first version, on for phones too, took the 4x slower CPU test from about 14 to 10 FPS. With the limit it is back to about 14.
 - FPS in a visible Chrome window, AMD Radeon (D3D11), on battery, fighter cockpit 1366x768, average of 3: Low 19.6 -> 38.6, Medium 18.7 -> 34.2, High 14.6 -> 23.8. Airliner Medium 24.0 -> 58.2 (1 run). Outside view unchanged. Before / after pictures of both cockpits: no visible difference.
@@ -26,7 +32,7 @@ Kept up to date with each round of work. Newest round first in "Done".
 - User: "hide the helicopters and the trainer in the full edition of SkyForge", "Keep all their files and code", "Do NOT push". There is one helicopter that can be flown; the second one (buildAttackHelicopter in src/aircraft/trainer.js) is old code that never appears.
 - index.html: the two buttons are hidden, HIDDEN_AIRCRAFT leaves them out of player 1's gamepad list, and selectAircraft() opens the fighter when a hidden one is asked for. The game saves no aircraft choice. src/multiplayer/wingman.js: ORDER (player 2's gamepad list) is airliner + fighter.
 - To show them again: empty HIDDEN_AIRCRAFT, delete the #btn-trainer, #btn-heli style line, and put both back in ORDER.
-- web/ not rebuilt (already fighter only). A build in a scratch copy works.
+- web/ not rebuilt with this commit (already fighter only); the later rebuild of 25-Dec-2026 carries the code, with no visible change there.
 - Tested in Chrome, 1366x768 and an emulated 390x844 touch screen (not a real phone): menu, all letter and digit keys, both gamepad lists (simulated pads), made-up old settings naming the helicopter, take-off of both aircraft: 22 checks pass, no page errors. tools tests pass.
 - Before / after, alternating, laptop on battery: desktop Medium load 1.58 / 1.52 s, 18.7 / 18.8 FPS; emulated phone Low load 1.39 / 1.37 s, 60 / 60 FPS. No real speed change.
 

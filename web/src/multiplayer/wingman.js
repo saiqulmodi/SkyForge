@@ -11,7 +11,7 @@ import { stepFixedWingAir, liftAccel as wingLift, resetAero } from '../physics/f
 // P2 pad: right stick pitch/roll, left stick throttle + rudder, L2/R2 throttle, Cross = gun (fighter),
 // Square = missile on lock (fighter), D-pad left/right = change aircraft, Options = respawn beside player 1.
 const FACTORIES = { fighter: createFighter };
-const ORDER = ['trainer', 'airliner', 'fighter', 'heli'];
+const ORDER = ['airliner', 'fighter'];   // trainer and heli hidden, not deleted (25-Dec-2026, user)
 const NAMES = { trainer: 'TRAINER', airliner: 'AIRLINER', fighter: 'FIGHTER', heli: 'HELICOPTER' };
 
 export class Wingman {
