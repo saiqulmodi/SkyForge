@@ -1,5 +1,6 @@
 ﻿import * as THREE from 'three';
 import { CockpitMfdSet } from './cockpit_instruments.js';
+import { isTouchPlay } from '../core/touchControls.js';
 import { drawFighterHud, combinerLayout } from '../hud/fighterHud.js';
 
 export class FighterCockpitInterior {
@@ -382,7 +383,9 @@ class CombinerHud {
     this.canvas = document.createElement('canvas');
     this.canvas.width = 512;
     this.canvas.height = Math.round(512 * glass.height / glass.width);
-    this.ctx = this.canvas.getContext('2d');
+    // drawn by the CPU (25-Dec-2026): copying a GPU-drawn canvas into the 3D view made the graphics chip wait every time.
+    // Computers only: phones never show the cockpit, and drawing by the CPU slowed them down
+    this.ctx = this.canvas.getContext('2d', { willReadFrequently: !isTouchPlay() });
     this.texture = new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.pxPerRad = this.canvas.height / glass.height * glass.dist;

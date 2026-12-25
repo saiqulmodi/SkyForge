@@ -11,6 +11,12 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Cockpit view about twice as fast on computers (25-Dec-2026, full edition)
+- User: "make the cockpit screen fix in the full edition of SkyForge". No push. web/ not rebuilt; its next build will include this.
+- Cause: the HUD glass and the cockpit screens were drawn by the graphics chip and copied into the 3D view many times a second, and each copy made the chip wait. src/aircraft/cockpitInterior.js (CombinerHud) and src/aircraft/cockpit_instruments.js (CockpitMfdSet) now use willReadFrequently, so the CPU draws them. Same drawing, same rate.
+- Computers only (isTouchPlay): phones never show the cockpit, and the first version, on for phones too, took the 4x slower CPU test from about 14 to 10 FPS. With the limit it is back to about 14.
+- FPS in a visible Chrome window, AMD Radeon (D3D11), on battery, fighter cockpit 1366x768, average of 3: Low 19.6 -> 38.6, Medium 18.7 -> 34.2, High 14.6 -> 23.8. Airliner Medium 24.0 -> 58.2 (1 run). Outside view unchanged. Before / after pictures of both cockpits: no visible difference.
+
 ### Helicopter and trainer hidden (25-Dec-2026, full edition)
 - User: "hide the helicopters and the trainer in the full edition of SkyForge", "Keep all their files and code", "Do NOT push". There is one helicopter that can be flown; the second one (buildAttackHelicopter in src/aircraft/trainer.js) is old code that never appears.
 - index.html: the two buttons are hidden, HIDDEN_AIRCRAFT leaves them out of player 1's gamepad list, and selectAircraft() opens the fighter when a hidden one is asked for. The game saves no aircraft choice. src/multiplayer/wingman.js: ORDER (player 2's gamepad list) is airliner + fighter.

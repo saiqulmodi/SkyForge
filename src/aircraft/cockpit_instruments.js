@@ -1,5 +1,6 @@
 ﻿import * as THREE from 'three';
 import { drawRadarPage, drawStoresPage } from '../hud/radarScope.js';
+import { isTouchPlay } from '../core/touchControls.js';
 
 export class CockpitInstruments {
   constructor() {
@@ -366,7 +367,7 @@ export class CockpitMfdSet {
       canvas.height = MFD_SIZE;
       const texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
-      this.screens[page] = { canvas, ctx: canvas.getContext('2d'), texture };
+      this.screens[page] = { canvas, ctx: canvas.getContext('2d', { willReadFrequently: !isTouchPlay() }), texture };   // drawn by the CPU, see CombinerHud in cockpitInterior.js
     });
     this.lastDrawMs = -Infinity;
   }
