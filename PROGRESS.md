@@ -25,7 +25,6 @@ Not approved: do none of these until the user says yes to that number.
 - 6: Create a CLAUDE.md for this project.
 - 8: Skip drawing water hidden under the ground and ground detail too faint to see (more FPS).
 - 9: SKIPPED (user, 25-Dec-2026): correct the 2-player start message in web/ ("D-pad < > aircraft").
-- 10: Fix the page errors after tapping RUNWAY ("toFixed", cockpit_instruments.js:607 drawNav; old bug, found 25-Dec-2026).
 - 11: (A) MORE button on phones: always show only STEER, GUN, MISSILE and POWER; BOMB, FLARES, LOCK, RUNWAY, RUDDER and BRAKE behind one small button.
 - 12: (B) Smaller top maps on phones: one small map that grows when touched, and hide the 3D path panel.
 
@@ -66,3 +65,4 @@ Not approved: do none of these until the user says yes to that number.
 - 2026-12-25: web edition rebuilt with the faster cockpit (on Stratos staging, d09cfa1f).
 - 2026-12-25: web edition, player 2's D-pad no longer makes the jet vanish (aad5f1f; on Stratos staging, 5747252b).
 - 2026-12-25: phone touch controls small and see-through, below the jet's engines (23.3 % -> 8.8 % of a 360x598 screen; c37f487, on Stratos staging, afe71a86).
+- 2026-12-25: option 10 done: RUNWAY no longer gives page errors, the NAV screen shows the runway and distance (9081c63, on Stratos staging, 02cf1e84).
