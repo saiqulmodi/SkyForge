@@ -15,7 +15,7 @@ Kept up to date with each round of work. Newest round first in "Done".
 - User: "yes, make the top bar fit narrow phones" (at 296 px, the width the Stratos page can give a phone, "Fuel 100%" ran 11 px past the bar).
 - index.html, style only: on frames under 360 px the text of the dogfight bar and of the landing practice bar (same fault, up to 320 px) shrinks just enough to stay inside; 13 px as before from about 337 px. The "JET DOWN!" line may wrap there.
 - Measured in Chrome (web edition, touch mode), both bars, with the longest texts: inside the bar and the screen at 280, 296 (11.3 px text), 320, 340, 360, 390, 480, 844 and 1366 px wide; no console errors; the four tools/*.mjs suites pass.
-- Not on Stratos staging yet.
+- On Stratos staging (25-Dec-2026, user: "yes, put the top bar fix on Stratos staging"): stratos-games-site staging commit 03a8183a, games/saiqulmodi-skyforge/index.html only. Before the push a test pilot won, restarted and lost a round at 296x779. On https://stratos-family-staging.vercel.app the same file is served and both bars fit at 296, 320 and 390 px; no console errors. Not in production (Saturday release).
 
 ### Real angle of attack, stall and recovery (25-Dec-2026, both editions)
 - User: pasted the "Advanced flight dynamics engine" prompt: "Realistic Angle of Attack, Aerodynamic Stall, Flight Physics and Stall Recovery", "Do not rebuild the entire game", "Actually inspect and modify the existing SKYFORGE source code", "Do not implement stall physics as a simple rule such as if speed < 100 then stall".

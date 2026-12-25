@@ -43,3 +43,4 @@ World: origin = VOBL 09L/27R centre, y = 0 = 915 m AMSL; -Z east, +Z west, -X no
 - 2026-12-25: real angle of attack, stall and recovery: src/physics/aeroConfig.js + aeroModel.js, flight.js air step rewritten on them, src/game/flightModel.js (ARCADE / REALISTIC / SIMULATION, AoA box, buffet, horn, ?physics=1 panel), player 2 on the same physics; tools/test_stall.mjs. Details in RECORD.md.
 - 2026-12-25: that version is on Stratos staging (46cff16b); home screen fits the 296 px Stratos phone frame.
 - 2026-12-25: dogfight and landing practice top bars fit frames under 360 px (text shrinks to fit).
+- 2026-12-25: top bar fix on Stratos staging (03a8183a).
