@@ -15,7 +15,7 @@ Kept up to date with each round of work. Newest round first in "Done".
 - User: "yes, put the flight-path picture and map side by side" (at 296 px, the width the Stratos page can give a phone, the picture covered 61 px of the map).
 - src/hud/pathMini.js narrowShare() and src/core/touchControls.js: on phone frames under 364 px wide the picture and the small map shrink by the same share, with a 7 px gap (296 px: picture 121 px, map 146 px wide). The smaller map also sits a little lower, so the top bar covers less of it. From 364 px and on computers nothing changes.
 - Measured in Chrome (web edition, touch mode): no overlap at 280, 296, 320, 340 and 360 px; 390, 480, 844 and 1366 px as before. Tapping the picture (full screen, back after 5 s) and the map (large, small) works at 296 px. At 296x779 a test pilot won, restarted and lost a round; no console errors; the four tools/*.mjs suites pass.
-- Not on Stratos staging yet.
+- On Stratos staging (25-Dec-2026, user: "yes, put the side by side layout on Stratos staging"): stratos-games-site staging commit 75017738, games/saiqulmodi-skyforge/ src/hud/pathMini.js and src/core/touchControls.js only. Measured on https://stratos-family-staging.vercel.app: no overlap from 280 to 1366 px, no console errors. Not in production (Saturday release). The site caches these files for 5 minutes, so a phone that just had the game open may show the old layout until it reloads.
 
 ### Top bar fits very narrow phones (25-Dec-2026, web edition)
 - User: "yes, make the top bar fit narrow phones" (at 296 px, the width the Stratos page can give a phone, "Fuel 100%" ran 11 px past the bar).
