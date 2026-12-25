@@ -469,6 +469,9 @@
     pointer-events: none; white-space: nowrap; }
   #lp-bar .df-row1 { font-weight: 700; color: #fff; } #lp-bar .df-row1 span { color: #7dd3fc; } #lp-bar b { color: #fff; }
   #lp-bar b.df-low { color: #f87171; } #lp-bar b.df-ok { color: #4ade80; }
+  /* very narrow frames (Stratos can give a phone 296 px): the bars' text shrinks just enough to stay inside, 13 px again from about 337 px */
+  @media (max-width: 359px) { body.df #df-bar.df-show, body.df #lp-bar.df-show { width: max-content; padding: 5px 6px; font-size: min(13px, calc((100vw - 30px) / 23.6)); }
+    #df-bar-dir, #df-bar-news { white-space: normal; } }
   #lp-end-title { font-size: clamp(26px, 8vw, 42px); margin: 0 0 6px; }
   /* home: LANDING PRACTICE across, HOW TO FLY and CAREER under it (pilot career, 13-Dec-2026) */
   .df-row3 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; max-width: 360px; margin: 0 auto; }
