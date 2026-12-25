@@ -523,6 +523,9 @@
     #df-end .df-box > .cr-end, #lp-end .df-box > .cr-end { grid-column: 2; grid-row: 1 / span 9; margin: 0; max-height: calc(100vh - 24px); overflow-y: auto; } }
   @media (max-width: 899px) and (min-height: 521px) {
     #df-end-why, #lp-end-why { margin-bottom: 6px; } #df-end .df-rows, #lp-end .df-rows { margin: 4px auto 8px; } .cr-end { font-size: 13px; margin-bottom: 8px; } .cr-end ul { margin: 0 0 4px; } }
+  /* narrow upright frames (the Stratos page gives the game 296 px on a 390 px phone): the home screen still fits */
+  @media (max-width: 374px) and (min-height: 521px) { #df-home .df-hero { width: 110px; } #df-home .df-goal { margin-bottom: 14px; padding: 10px 12px; }
+    #df-home .df-sub { margin-bottom: 10px; } #df-home .df-gfx { gap: 4px; } html body #df-home .df-gfx button { padding: 5px 8px !important; } }
   @media (max-height: 520px) { .df-scr h1 { font-size: 30px; margin: 0; } .df-hero { width: 70px; } .df-sub { margin-bottom: 8px; }
     .df-goal { margin-bottom: 10px; padding: 8px 12px; font-size: 17px; } .df-btn { margin-bottom: 8px; }
     html body .df-scr .df-btn.df-big { padding: 10px !important; font-size: 24px !important; } html body .df-scr .df-btn { padding: 10px !important; font-size: 18px !important; }
