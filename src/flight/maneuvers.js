@@ -279,7 +279,7 @@ export function predictPath(num, s, env) {
   const c = {
     pos: s.pos.clone(), vel: s.vel.clone(), rot: s.rot.clone(), power: s.power, throttle: s.throttle,
     isAfterburner: s.isAfterburner, stick: s.stick || 0, rollRate: s.rollRate || 0, holdGamma: s.holdGamma,
-    loadG: s.loadG, aoa: s.aoa, stalled: false, wingDrop: 0, spin: 0, maxG: 1
+    loadG: s.loadG, aoa: s.aoa, pitchRate: s.pitchRate, yawSlip: s.yawSlip, elevator: s.elevator, trimA: s.trimA, maxG: 1
   };
   const pilot = new ManeuverPilot();
   if (!pilot.start(num, c, env).ok) return null;

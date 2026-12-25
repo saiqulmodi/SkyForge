@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { createFighter } from '../aircraft/fighter.js';
 import { createAirliner } from '../aircraft/airliner.js';
 import { stepRotorcraft } from '../physics/aero.js';
+import { stepFixedWingAir, liftAccel as wingLift, resetAero } from '../physics/flight.js';
 
 // Player 2 (same screen as player 1 - no split; second PS5 / any gamepad). Own aircraft and state;
 // the shared camera in index.html frames both aircraft (sharedChaseCamera below).
-// Flies with the same fixed-wing equations as player 1 (lift from AoA and speed, bank turns from the lift,
-// slip decay, ground roll, rotate at Vr) and the shared rotorcraft model for the helicopter.
+// Flies with the same flight physics as player 1 in the air (src/physics/flight.js, since 25-Dec-2026 also the stall), the
+// same ground roll (rotate at Vr) and the shared rotorcraft model for the helicopter.
 // P2 pad: right stick pitch/roll, left stick throttle + rudder, L2/R2 throttle, Cross = gun (fighter),
 // Square = missile on lock (fighter), D-pad left/right = change aircraft, Options = respawn beside player 1.
 const FACTORIES = { fighter: createFighter };
@@ -69,6 +70,9 @@ export class Wingman {
     s.prevOnGround = s.onGround;
     s.airTime = 0;
     s.rollout = false;
+    s.stick = 0;
+    s.holdGamma = null;
+    resetAero(s);
     this.missiles = 6;
   }
 
@@ -117,75 +121,63 @@ export class Wingman {
 
     const terrainY = this.ctx.terrain.groundY(s.pos.x, s.pos.z);
     const fwdX = -Math.sin(s.rot.y), fwdZ = -Math.cos(s.rot.y);
-    let forwardSpeed = Math.max(0, s.vel.x * fwdX + s.vel.z * fwdZ);
+    const forwardSpeed = s.onGround ? Math.max(0, s.vel.x * fwdX + s.vel.z * fwdZ) : s.vel.length();
     s.ias = forwardSpeed * 1.94384;
+    const hM = this.ctx.amslFt(s.pos.y) * 0.3048;
     const velYBefore = s.vel.y;
 
     if (p.rotorcraft) {
       s.prevOnGround = s.onGround;
       stepRotorcraft(s, { pitch: pIn, roll: rIn, yaw: yIn }, p, dt, terrainY);
+    } else if (s.pos.y > terrainY + p.groundHeight) {
+      s.prevOnGround = s.onGround;
+      s.onGround = false;
+      stepFixedWingAir(s, { pitch: pIn, roll: rIn, yaw: yIn, autoAltFt: null, hM, mode: p1.flightMode }, p, this.type, dt);
     } else {
+      resetAero(s);
+      s.stick = 0;
+      s.holdGamma = null;
       const cEff = Math.max(0.35, Math.min(1.2, forwardSpeed / 25));
       // attitude holds when the stick is let go (same as player 1; P2 has no autopilot)
       s.rot.x += pIn * p.maxPitchRate * cEff * dt;
       s.rot.z += -rIn * p.maxRollRate * cEff * dt;
       s.prevOnGround = s.onGround;
       const groundHeight = terrainY + p.groundHeight;
-      const wheelsDown = s.pos.y <= groundHeight;
       const gamma = Math.atan2(s.vel.y, Math.max(1, forwardSpeed));
       const alpha = s.rot.x - gamma;
-      const clMax = p.cl0 + p.clAlpha * p.stallAoA;
-      let cl = alpha > p.stallAoA ? clMax * 0.55 : p.cl0 + p.clAlpha * alpha;
-      cl = Math.max(-clMax, cl);
-      const vs = p.stallKt / 1.94384;
-      const liftAccel = 9.81 * (forwardSpeed / vs) ** 2 * (cl / clMax);
-      const inducedDrag = Math.abs(liftAccel * cl) * 0.05;
-      const turnLift = Math.max(-3 * 9.81, Math.min(6 * 9.81, liftAccel));
-      const turnRate = wheelsDown ? 0 : turnLift * Math.sin(-s.rot.z) / Math.max(25, forwardSpeed);
-      s.rot.y += (yIn * p.maxYawRate * cEff - turnRate) * dt;
+      const liftAccel = wingLift(alpha, forwardSpeed, p, this.type, hM);
+      s.rot.y += yIn * p.maxYawRate * cEff * dt;
       const fx = -Math.sin(s.rot.y), fz = -Math.cos(s.rot.y);
       const along = s.vel.x * fx + s.vel.z * fz;
-      const slipKeep = Math.exp(-(wheelsDown ? 12 : 2.5) * dt);
+      const slipKeep = Math.exp(-12 * dt);
       s.vel.x = fx * along + (s.vel.x - fx * along) * slipKeep;
       s.vel.z = fz * along + (s.vel.z - fz * along) * slipKeep;
-      if (wheelsDown) {
-        s.pos.y = groundHeight;
-        s.onGround = true;
-        s.rot.x = Math.max(0, Math.min(0.22, s.rot.x));
-        s.rot.z *= 0.85;
-        const braking = pad && pad.brake;
-        const groundDecel = (s.throttle < 0.05 ? 1.2 : 0) + (braking ? 5.0 : 0);
-        const rollSpeed = Math.hypot(s.vel.x, s.vel.z);
-        if (groundDecel > 0 && rollSpeed > 0) {
-          const k = Math.max(0, rollSpeed - groundDecel * dt) / rollSpeed;
-          s.vel.x *= k; s.vel.z *= k;
-        }
-        if (s.throttle >= 0.05) {
-          const gt = (s.power / 100) * p.groundThrust;
-          s.vel.x += fx * gt * dt; s.vel.z += fz * gt * dt;
-          s.vel.x *= 0.998; s.vel.z *= 0.998;
-        }
-        if (s.rollout) {
-          s.rot.x = Math.max(0, s.rot.x - 0.12 * dt);
-          if (s.ias < 30) s.rollout = false;
-        }
-        if ((!s.rollout || s.throttle > 0.5) && s.ias > p.vr && s.rot.x > 0.05 && liftAccel > 9.81) {
-          s.rollout = false;
-          s.onGround = false;
-          s.vel.y = 0.5;
-        } else {
-          s.vel.y = 0;
-        }
-      } else {
+      s.pos.y = groundHeight;
+      s.onGround = true;
+      s.rot.x = Math.max(0, Math.min(0.22, s.rot.x));
+      s.rot.z *= 0.85;
+      const braking = pad && pad.brake;
+      const groundDecel = (s.throttle < 0.05 ? 1.2 : 0) + (braking ? 5.0 : 0);
+      const rollSpeed = Math.hypot(s.vel.x, s.vel.z);
+      if (groundDecel > 0 && rollSpeed > 0) {
+        const k = Math.max(0, rollSpeed - groundDecel * dt) / rollSpeed;
+        s.vel.x *= k; s.vel.z *= k;
+      }
+      if (s.throttle >= 0.05) {
+        const gt = (s.power / 100) * p.groundThrust;
+        s.vel.x += fx * gt * dt; s.vel.z += fz * gt * dt;
+        s.vel.x *= 0.998; s.vel.z *= 0.998;
+      }
+      if (s.rollout) {
+        s.rot.x = Math.max(0, s.rot.x - 0.12 * dt);
+        if (s.ias < 30) s.rollout = false;
+      }
+      if ((!s.rollout || s.throttle > 0.5) && s.ias > p.vr && s.rot.x > 0.05 && liftAccel > 9.81) {
+        s.rollout = false;
         s.onGround = false;
-        s.vel.y += (liftAccel * Math.cos(s.rot.z) - 9.81) * dt;
-        s.vel.y = Math.max(-35, Math.min(40, s.vel.y));
-        const maxThrust = s.isAfterburner ? p.afterburnerThrust : p.maxThrust;
-        const mach = s.ias / 661.47;
-        const waveDrag = mach > 0.85 && mach < 1.25 ? 0.0014 : 0.0006;
-        const alongAccel = (s.power / 100) * maxThrust - waveDrag * forwardSpeed * forwardSpeed - inducedDrag - 9.81 * Math.sin(gamma);
-        s.vel.x += fx * alongAccel * dt;
-        s.vel.z += fz * alongAccel * dt;
+        s.vel.y = 0.5;
+      } else {
+        s.vel.y = 0;
       }
     }
 

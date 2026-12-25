@@ -6,7 +6,7 @@
 // drawFighterHud(ctx, L, d, proj)
 //   L: layout { W, H, clip: {x, y, w, h}, font, lw, color, compact, tapeLX, tapeRX, tapeHalf, midY, headY, bankY, bankR, outline }
 //   d: flight data { q (body quaternion), vel (world m/s), yaw (rot.y), bankDeg, headingDeg, iasKt, mach, altFt, radarAlt,
-//      vsiFpm, gLoad, maxG, aoaDeg, power, isAfterburner, limiterOff, stalled, overspeed, fuelPct, fuelReadPct, onGround, nav, nowMs,
+//      vsiFpm, gLoad, maxG, aoaDeg, power, isAfterburner, limiterOff, stalled, stallStatus, aoaShown, overspeed, fuelPct, fuelReadPct, onGround, nav, nowMs,
 //      mnv: { text, stars } manoeuvre line or null, aoaBracket: approach AoA in deg (gear down) or null,
 //      ils: { inRange, locDeviation, gsDeviation }, weapons: see src/hud/weaponsHud.js (or null) }
 //   proj(worldDir) -> [x, y] on the display, or null when the direction is behind the viewer
@@ -29,6 +29,8 @@ function dirAt(out, yaw, el, side = 0) {
   return out;
 }
 
+const AOA_COLOR = { APPROACHING_STALL: '#fbbf24', RECOVERING: '#fbbf24', STALLED: '#ff5a4f' };
+const AOA_WORD = { APPROACHING_STALL: 'NEAR STALL', RECOVERING: 'RECOVERING', STALLED: 'STALL' };
 const flash = (nowMs, hz = 2) => Math.floor(nowMs / 1000 * hz * 2) % 2 === 0;
 
 export function drawFighterHud(ctx, L, d, proj) {
@@ -162,7 +164,10 @@ export function drawFighterHud(ctx, L, d, proj) {
   if (!L.compact) {
     ctx.fillText(`MAX ${d.maxG.toFixed(1)}`, lx, midY - L.tapeHalf - big * 0.4);
     ctx.fillText(`M ${d.mach.toFixed(2)}`, lx, midY + L.tapeHalf + big * 0.9);
+    // angle of attack: amber near the stall, red past it (the words STALL / AOA are in the warnings below)
+    ctx.fillStyle = AOA_COLOR[d.stallStatus] || col;
     ctx.fillText(`α ${d.aoaDeg.toFixed(1)}`, lx, midY + L.tapeHalf + big * 1.9);
+    ctx.fillStyle = col;
     // power (or AB) above the altitude, climb rate under it
     ctx.fillText(d.isAfterburner ? 'AB' : `${Math.round(d.power)}%`, rx, midY - L.tapeHalf - big * 0.4);
     const vs = Math.round(d.vsiFpm / 10) * 10;
@@ -242,6 +247,7 @@ export function drawFighterHud(ctx, L, d, proj) {
   // Warnings: short, flashing, above the bank scale
   const warn = [];
   if (d.stalled) warn.push('STALL');
+  else if (d.stallStatus === 'APPROACHING_STALL') warn.push('AOA');
   if (d.overspeed) warn.push('OVSPD');
   if (d.limiterOff) warn.push('LIM OFF');
   // 13-Dec-2026 (user: "yes, make the FUEL warning count from the round's fuel"): the same percent as the HUD fuel
@@ -437,6 +443,16 @@ export function drawPhoneHud(ctx, L, d, proj) {
   ctx.textAlign = 'center';
   ctx.fillText('KT', L.boxLX, L.midY + font * 1.9);
   ctx.fillText('FT', L.boxRX, L.midY + font * 1.9);
+  // angle of attack under the speed (25-Dec-2026), with a word when it is not normal
+  if (d.aoaShown && !d.onGround) {
+    ctx.fillStyle = AOA_COLOR[d.stallStatus] || L.color;
+    ctx.font = `bold ${font}px monospace`;
+    ctx.fillText(`α ${d.aoaDeg.toFixed(1)}°`, L.boxLX, L.midY + font * 3.4);
+    if (AOA_WORD[d.stallStatus]) {
+      ctx.font = `bold ${Math.round(font * 1.2)}px monospace`;
+      ctx.fillText(AOA_WORD[d.stallStatus], W / 2, L.midY - font * 1.6);   // above the middle: near the stall the flight-path marker is below it
+    }
+  }
   ctx.restore();
 }
 

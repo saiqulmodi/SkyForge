@@ -381,6 +381,17 @@
   /* Web edition: the fighter only */
   body[data-edition="web"] #btn-trainer, body[data-edition="web"] #btn-airliner, body[data-edition="web"] #btn-heli { display: none !important; }
 </style>
+<style id="flight-model-style">
+  /* Angle-of-attack box and developer physics panel (25-Dec-2026, src/game/flightModel.js) */
+  #aoa-box { position: fixed; z-index: 10001; left: 230px; top: 82px; display: none; width: 132px; box-sizing: border-box; padding: 6px 8px; border: 1px solid; border-radius: 8px;
+    background: rgba(6, 12, 18, .72); font: 700 11px/1.35 monospace; pointer-events: none; }
+  #aoa-box b { display: block; font-size: 15px; } #aoa-box span { display: block; } #aoa-box small { display: block; font-size: 9px; font-weight: 400; color: #cbd5e1; }
+  #aoa-box i { position: relative; display: block; height: 6px; margin: 3px 0; border-radius: 3px; background: rgba(148, 163, 184, .35); }
+  #aoa-box u { display: block; height: 100%; border-radius: 3px; background: currentColor; } #aoa-box s { position: absolute; top: -2px; width: 2px; height: 10px; background: #fff; }
+  #physics-panel { position: fixed; z-index: 10009; right: 8px; top: 25%; padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, .72); color: #a3e635;
+    font: 11px/1.35 monospace; white-space: pre; pointer-events: none; }
+  body.df:has(.df-scr.df-show) #aoa-box, body.df:has(.df-scr.df-show) #physics-panel { visibility: hidden; }
+</style>
 <style id="dogfight-screens">
   /* Web edition, issue #109 (12-Dec-2026): home screen, How to Fly, goal reminder, win / lose screen (src/game/dogfight.js).
      Only shown when the page is the web edition (body.df, set from the edition meta as soon as <body> opens). */
@@ -414,6 +425,8 @@
   html body .df-gfx button { padding: 6px 10px !important; height: auto !important; font: 600 13px system-ui, sans-serif !important; border-radius: 8px !important;
     border: 1px solid #38bdf8; background: transparent; color: #e2e8f0; cursor: pointer; }
   html body .df-gfx button.df-on { background: #0284c7; color: #fff; }
+  /* Flight model choice under it (25-Dec-2026): same look, no extra gap, so the screen still fits without scrolling */
+  .df-gfx.df-fm { margin-top: 0; }
   .df-gfx small { flex-basis: 100%; font-size: 12px; color: #94a3b8; min-height: 1em; }
   .df-btn:active { transform: translateY(3px); box-shadow: none; }
   .df-hero { width: min(220px, 55vw); height: auto; margin: 0 auto; display: block; }
@@ -522,6 +535,8 @@
     .cr-box { gap: 2px; } #cr-scr h2 { font-size: 20px; margin: 0; } .cr-end { font-size: 12px; margin: 0 auto 6px; } .cr-end ul { margin: 0; }
     .cr-promo { padding: 2px 8px; margin: 2px auto; } .cr-promo b { font-size: 15px; }
     #df-home .df-sub { margin-bottom: 4px; } #df-home .df-goal { margin-bottom: 6px; } #df-home .df-gfx { margin-top: 2px; }
+    #df-home .df-gfx small { display: inline; flex-basis: auto; } #df-home .df-gfx { gap: 4px; max-width: 560px; } #df-home .df-gfx.df-fm { margin-top: 3px; }
+    #df-home.df-scr { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(6px, env(safe-area-inset-bottom)); } html body #df-home .df-gfx button { padding: 4px 9px !important; }
     #lp-end-title { font-size: 26px; margin: 0; } #lp-end-why { margin: 0 0 4px; font-size: 16px; }
     #df-end-title { font-size: 28px; margin: 0; } #df-end-why { margin: 0 0 4px; font-size: 16px; } .df-score b { font-size: 34px; } .df-rows { margin: 2px auto 8px; }
     /* result screens with the pilot career box (13-Dec-2026): two columns, so the buttons stay on screen; result and buttons on the left, career on the right */
@@ -671,6 +686,10 @@
         <span>Graphics</span>
         <button data-gfx-pick="auto">Auto</button><button data-gfx-pick="low">Low</button><button data-gfx-pick="medium">Medium</button><button data-gfx-pick="high">High</button><button data-gfx-pick="ultra">Ultra</button>
         <small id="df-gfx-now"></small>
+      </div>
+      <div class="df-gfx df-fm" role="group" aria-label="Flight model">
+        <span>Flight</span>
+        <button data-fm="arcade">Arcade</button><button data-fm="realistic">Realistic</button><button data-fm="simulation">Simulation</button>
       </div>
     </div>
   </section>
@@ -847,6 +866,20 @@
       </div>
     </div>
 
+    <div class="panel-box" id="panel-flight-model">
+      <b>FLIGHT MODEL</b>
+      <div class="btn-grid">
+        <button data-fm="arcade" title="Easy: every aircraft is held below the stall, no spins">ARCADE</button>
+        <button data-fm="realistic" title="Full stall; the fighter's flight computer and automatic trim help">REALISTIC</button>
+        <button data-fm="simulation" title="Stick works the elevator directly, gusts are felt, the fighter's limiter starts off">SIMULATION</button>
+        <button data-fm-cue="aoa" title="Angle-of-attack box">AOA ON</button>
+        <button data-fm-cue="buffet" title="Shaking and rumble near and past the stall">BUFFET 100%</button>
+        <button data-fm-cue="shake" title="How much the view shakes in the buffet">CAM SHAKE 100%</button>
+        <button data-fm-cue="vibration" title="How much the cockpit vibrates in the buffet">COCKPIT VIB 100%</button>
+        <button data-fm-cue="horn" title="Stall warning horn volume">STALL HORN 100%</button>
+      </div>
+    </div>
+
     <div class="panel-box">
       <b>AUTOPILOT (MCP)</b>
       <div class="btn-grid">
@@ -870,7 +903,9 @@
     import * as THREE from 'three';
     import { FleetManager } from './src/aircraft/FleetManager.js';
     import { getFlightProfile, stepRotorcraft } from './src/physics/aero.js';
-    import { stepFixedWingAir, groundRollAccel, trimThrottle, trimAlpha, atmosphere, AIR } from './src/physics/flight.js';
+    import { stepFixedWingAir, groundRollAccel, trimThrottle, trimAlpha, liftAccel as wingLift, resetAero, feelGust, atmosphere, AIR } from './src/physics/flight.js';
+    import { initFlightModel } from './src/game/flightModel.js';
+    import { FLIGHT_MODES } from './src/physics/aeroConfig.js';
     import { GamepadInput } from './src/core/gamepad.js';
     import { initTouchControls, isTouchPlay } from './src/core/touchControls.js';
     import { initPhase6Environment } from './src/environment/phase6/index.js';
@@ -981,6 +1016,20 @@
         this.stallOsc1.start();
         this.stallOsc2.start();
 
+        // Rumble of the stalled airflow, set in update()
+        this.buffetSrc = this.ctx.createBufferSource();
+        this.buffetSrc.buffer = noiseBuffer;
+        this.buffetSrc.loop = true;
+        this.buffetFilter = this.ctx.createBiquadFilter();
+        this.buffetFilter.type = 'lowpass';
+        this.buffetFilter.frequency.setValueAtTime(110, this.ctx.currentTime);
+        this.buffetGain = this.ctx.createGain();
+        this.buffetGain.gain.setValueAtTime(0.0, this.ctx.currentTime);
+        this.buffetSrc.connect(this.buffetFilter);
+        this.buffetFilter.connect(this.buffetGain);
+        this.buffetGain.connect(this.masterCompressor);
+        this.buffetSrc.start();
+
         // Fighter pilot straining against g (breathing hiss in pulses), set by setStrain()
         this.strainSrc = this.ctx.createBufferSource();
         this.strainSrc.buffer = noiseBuffer;
@@ -1003,14 +1052,16 @@
         if (banner) banner.style.display = 'none';
       }
 
-      update(type, powerPercent, speedKts, isAfterburner, aoaDeg = 0, onGround = true) {
+      // stall: { status, horn 0..1.5, buffet 0..1.5 } from src/game/flightModel.js
+      update(type, powerPercent, speedKts, isAfterburner, stall, onGround = true) {
         if (!this.initialized || this.ctx.state !== 'running') return;
 
-        // Stall Warning Horn buzzer
-        const isStall = !onGround && aoaDeg >= 14.0 && speedKts > 30;
-        if (this.stallGain) {
-          this.stallGain.gain.setTargetAtTime(isStall ? 0.28 : 0.0, this.ctx.currentTime, 0.03);
-        }
+        // Stall horn from the wing's own angle of attack (25-Dec-2026; before, a fixed 14 deg for every aircraft):
+        // short pulses close to the stall, steady while stalled. The stalled airflow rumbles.
+        const t = this.ctx.currentTime;
+        const hornOn = stall.status === 'STALLED' ? 1 : stall.status === 'APPROACHING_STALL' && t % 0.5 < 0.18 ? 0.6 : 0;
+        if (this.stallGain) this.stallGain.gain.setTargetAtTime(hornOn * stall.horn * 0.16, t, 0.02);
+        if (this.buffetGain) this.buffetGain.gain.setTargetAtTime(Math.min(1.5, stall.buffet) * 0.5, t, 0.08);
 
         // Automatic Touchdown Screech on ground contact
         if (!this.lastWoW && onGround && speedKts > 35) {
@@ -1369,6 +1420,24 @@
     let pathMini = null;          // src/hud/pathMini.js
     window.skyforgeState = state; // console check: position, speed, throttle
 
+    // Flight mode (arcade / realistic / simulation), stall cues, angle-of-attack box: src/game/flightModel.js
+    const flightModel = initFlightModel({
+      state, touch: isTouchPlay(),
+      isFixedWing: () => !!profile && !profile.rotorcraft,
+      wind: () => (wind ? wind.vector : null),
+      onMode(m, byUser) {
+        state.flightMode = Object.keys(FLIGHT_MODES).find((k) => FLIGHT_MODES[k] === m);   // player 2 flies in the same mode
+        state.limiterOff = m.limiterOff;
+        paintLimiter();
+        if (byUser) flightMsg(`FLIGHT MODEL: ${m.name}`, '#38bdf8', 2500);
+      }
+    });
+    window.skyforgeFlightModel = flightModel; // console check
+    function paintLimiter() {
+      const b = document.getElementById('btn-lim');
+      if (b) { b.textContent = state.limiterOff ? 'LIM OFF [O]' : 'LIM ON [O]'; b.classList.toggle('active', !state.limiterOff); }
+    }
+
     // FleetManager owns the 4 airframes (src/aircraft/*). Camera layers: exterior on LAYER_EXTERIOR
     // (chase only), 3D cockpit on LAYER_COCKPIT (cockpit view only); world and lights stay on layer 0.
     const LAYER_COCKPIT = 1;
@@ -1413,9 +1482,9 @@
       state.gStress = 0;
       state.loadG = 1;
       state.maxG = 1;
-      state.limiterOff = false;
-      { const b = document.getElementById('btn-lim'); if (b) { b.textContent = 'LIM ON [O]'; b.classList.add('active'); } }
-      state.spin = 0;
+      state.limiterOff = flightModel.data.limiterOff;   // SIMULATION starts with the limiter off
+      paintLimiter();
+      resetAero(state);
       pilotG = newPilotG();
       stopManeuver();
       state.stalled = false;
@@ -1504,7 +1573,9 @@
       let warn = null;
       if (aglFt < 400 && state.vel.y < -6 && !nearRunway) warn = ['TERRAIN - PULL UP', 'sinking fast close to the ground: nose up, full power'];
       else if (groundAheadFt > altFt - 300 && !nearRunway) warn = ['TERRAIN AHEAD - CLIMB', `ground ahead ${Math.round(groundAheadFt).toLocaleString('en-IN')} FT: climb now`];
-      else if (!profile.rotorcraft && state.ias < profile.stallKt * 1.08 && aglFt > 50) warn = ['STALL - NOSE DOWN + POWER', `${Math.round(state.ias)} KT, stall ${profile.stallKt} KT`];
+      // the stall itself comes from the angle of attack, at any speed; flying slowly has its own warning
+      else if (flightModel.status() === 'STALLED') warn = ['STALL - NOSE DOWN + POWER', `angle of attack ${Math.round(state.aoa * 180 / Math.PI)} DEG, limit ${Math.round(state.aero.crit * 180 / Math.PI)}`];
+      else if (!profile.rotorcraft && state.ias < profile.stallKt * 1.08 && aglFt > 50) warn = ['LOW SPEED - NOSE DOWN + POWER', `${Math.round(state.ias)} KT, stall ${profile.stallKt} KT in level flight`];
       else if (bankDeg > 60) warn = ['BANK ANGLE - ROLL LEVEL', `${Math.round(bankDeg)} DEG bank`];
       if (warn && career && warn[0] === 'TERRAIN - PULL UP') career.onTerrain();
       if (warn) {
@@ -1693,7 +1764,7 @@
       state.apMaster = false;
       state.altHold = false;
       state.holdGamma = -GLIDE_RAD;
-      state.rollRate = 0;
+      resetAero(state);
       landing.airTime = 10;
       landing.crashResetAt = 0;
       if (profile.rotorcraft) {
@@ -2437,8 +2508,7 @@
     window.toggleLimiter = () => {
       if (currentAircraft !== 'fighter') return;
       state.limiterOff = !state.limiterOff;
-      const b = document.getElementById('btn-lim');
-      if (b) { b.textContent = state.limiterOff ? 'LIM OFF [O]' : 'LIM ON [O]'; b.classList.toggle('active', !state.limiterOff); }
+      paintLimiter();
     };
 
     function maneuverResult(r) {
@@ -2457,7 +2527,7 @@
         headingDeg: ((90 - state.rot.y * 180 / Math.PI) % 360 + 360) % 360,
         iasKt: state.ias, mach: state.mach, altFt, radarAlt: altFt < 5000, vsiFpm: state.vel.y * 196.85,
         gLoad, maxG: state.maxG || 1, aoaDeg: (state.aoa || 0) * 180 / Math.PI, power: state.power,
-        isAfterburner: state.isAfterburner, limiterOff: state.limiterOff, stalled: !state.onGround && !!state.stalled,
+        isAfterburner: state.isAfterburner, limiterOff: state.limiterOff, stalled: !state.onGround && !!state.stalled, stallStatus: flightModel.status(), aoaShown: flightModel.set.aoa,
         overspeed: !!state.overspeed, fuelPct: cockpit.fuelKg / FIGHTER_FUEL_KG * 100, onGround: state.onGround,
         // HUD fuel reading (13-Dec-2026, user: "yes, add the fuel reading to the HUD"): in a dogfight round it counts
         // from the round's fuel, so it matches the top bar
@@ -2707,6 +2777,7 @@
           wingsLevel: state.apMaster && !state.navMode,
           gentleRoll: !!state.navMode,
           hM: heightM,
+          mode: flightModel.mode,
           // fighter: weight falls as the fuel burns (profile mass = full tanks); the limiter switch
           massKg: currentAircraft === 'fighter' ? fighterMassKg() : undefined,
           limiterOff: currentAircraft === 'fighter' && state.limiterOff,
@@ -2726,7 +2797,7 @@
         if (state.structuralFail && !landing.crashResetAt) crash('STRUCTURE FAILED - OVERSPEED');
       } else {
         // Fixed-wing on the ground: per-aircraft numbers come from the active profile
-        state.rollRate = 0;
+        resetAero(state);
         state.holdGamma = null;
         state.stick = 0;
         const vr = profile.vr;
@@ -2747,15 +2818,10 @@
         const groundHeight = terrainY + profile.groundHeight;
         const wheelsDown = state.pos.y <= groundHeight;
 
-        // Lift from angle of attack and speed: L = g (v / Vs)^2 (CL / CLmax); stall above stallAoA
+        // Lift from angle of attack and speed, on the same lift curve as in the air (src/physics/flight.js)
         const gamma = Math.atan2(state.vel.y, Math.max(1, forwardSpeed)); // flight path angle
         const alpha = state.rot.x - gamma;
-        const clMax = profile.cl0 + profile.clAlpha * profile.stallAoA;
-        let cl = alpha > profile.stallAoA ? clMax * 0.55 : profile.cl0 + profile.clAlpha * alpha;
-        cl = Math.max(-clMax, cl);
-        const vs = profile.stallKt / 1.94384;
-        const liftAccel = 9.81 * (forwardSpeed / vs) ** 2 * (cl / clMax);
-        const inducedDrag = Math.abs(liftAccel * cl) * 0.05;
+        const liftAccel = wingLift(alpha, forwardSpeed, profile, currentAircraft, heightM);
         state.aoa = alpha;
 
         // Rudder yaws the nose; in the air the horizontal share of the lift turns the aircraft
@@ -2846,6 +2912,7 @@
       wind = phase7.update(performance.now() / 1000, dt, state.pos, Math.max(0, state.pos.y - terrainY));
       if (!state.onGround) {
         state.pos.addScaledVector(wind.vector, dt);
+        if (flightModel.data.gustInertia && !profile.rotorcraft) feelGust(state, wind.vector); else state.lastWind = null;
         state.rot.x += (Math.random() - 0.5) * wind.turbulence * dt * 2;
         state.rot.z += (Math.random() - 0.5) * wind.turbulence * dt * 3;
       }
@@ -3064,8 +3131,9 @@
         camera.layers.enable(LAYER_EXTERIOR);
         sharedChaseCamera(camera, state, wingman.state, aircraft.chaseOffset.length(), dt);
       }
-      const curAoA = (state.aoa || 0) * (180 / Math.PI);
-      audio.update(currentAircraft, state.power, state.ias, state.isAfterburner, curAoA, state.onGround);
+      if (!extCamShowing && !twoPlayer && !crashFx.active) flightModel.shakeCamera(camera, cameraMode === 'cockpit', performance.now());
+      flightModel.draw(!twoPlayer && !crashFx.active, performance.now());
+      audio.update(currentAircraft, state.power, state.ias, state.isAfterburner, flightModel.sound(), state.onGround);
       if (!state.onGround && !crashFx.active) flightStart();
       if (crashFx.active) {
         const playing = crashFx.update(dt);
@@ -3174,7 +3242,7 @@
           state.onGround = false;
           state.prevOnGround = false;
           state.holdGamma = 0;
-          state.rollRate = 0;
+          resetAero(state);
           landing.airTime = 10;
           if (aircraft && aircraft.setGear) aircraft.setGear(false);   // air start: gear already up, not folding
           cockpit.fuelKg = DF_FUEL_KG;
