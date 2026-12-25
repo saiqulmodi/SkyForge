@@ -6,6 +6,10 @@
 const COLORS = ['#40e6ff', '#ff9e1f', '#ffffff', '#ff2a1a'];
 const N = 360;              // 3 minutes at one point every 0.5 s
 
+// Very narrow frames (Stratos can give a phone 296 px): the path picture (152 px) and the phone map (182 px) shrink by the
+// same share, so they stay side by side. 1 from 364 px wide. The map uses it in src/core/touchControls.js.
+export const narrowShare = (vw) => Math.min(1, (vw - 30) / 334);
+
 export class PathMini {
   constructor() {
     this.pts = new Float32Array(N * 3);
@@ -33,7 +37,7 @@ export class PathMini {
   place(viewH = window.skyforgeViewH ? window.skyforgeViewH() : window.innerHeight) {
     const full = performance.now() < this.fullUntil;
     const W = window.innerWidth;
-    const w = full ? W : Math.round(Math.max(150, Math.min(210, W * 0.16)));
+    const w = full ? W : Math.floor(Math.max(150, Math.min(210, W * 0.16)) * narrowShare(W));
     const h = full ? viewH : Math.round(w * 0.72);
     const st = this.canvas.style;
     st.left = full ? '0px' : '10px';

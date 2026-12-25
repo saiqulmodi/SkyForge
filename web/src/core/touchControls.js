@@ -6,6 +6,8 @@
 //   fighter only   : gun Space (held), missile F; phase 6: bomb, flares + chaff, radar lock (tap = lock / next), return to runway
 //   map            : tap it = M (size)
 
+import { narrowShare } from '../hud/pathMini.js';
+
 const svg = (body) => `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 
 const ICONS = {
@@ -214,8 +216,11 @@ export function initTouchControls(map) {
   // The map stays in the corner, clear of the buttons: smaller on a phone, never wider than a narrow screen
   const fitMap = () => {
     const w = mapCanvas.width, vw = window.innerWidth, vh = window.innerHeight;
-    let s = (Math.min(vw, vh) < 500 && w <= 260) ? 0.7 : 1;
+    const small = Math.min(vw, vh) < 500 && w <= 260, share = small ? narrowShare(vw) : 1;
+    let s = small ? 0.7 * share : 1;
     s = Math.min(s, (vw - 24) / w);
+    // beside the path picture on very narrow phones: a little lower, so the top bar covers less of the smaller map
+    mapCanvas.style.top = share < 1 ? `${Math.round(Math.max(12, Math.min(56, 194 - w * s)))}px` : '12px';
     mapCanvas.style.transformOrigin = 'top right';
     mapCanvas.style.transform = s < 1 ? `scale(${s})` : '';
   };
