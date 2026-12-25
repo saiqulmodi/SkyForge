@@ -552,6 +552,42 @@
     #lp-end-title, #df-end-title { font-size: 22px; white-space: nowrap; } #lp-end-why, #df-end-why { font-size: 14px; } .df-score b { font-size: 28px; }
     html body #df-end .df-btn, html body #lp-end .df-btn { padding: 6px !important; font-size: 16px !important; margin-bottom: 5px; }
     html body #df-end .df-btn.df-big, html body #lp-end .df-btn.df-big { font-size: 20px !important; } }
+  /* every screen fits with no scrolling in the Stratos play window (864 x 590) and on small phones (360 x 586), 25-Dec-2026 */
+  @media (min-width: 600px) and (min-height: 521px) and (max-height: 840px) {
+    #df-home .df-hero { width: 96px; } #df-home h1 { font-size: 44px; margin: 0; } #df-home .df-sub { margin-bottom: 8px; } #df-home .df-goal { max-width: 620px; padding: 10px 14px; margin-bottom: 14px; font-size: 20px; }
+    #df-home .df-box { max-width: 640px; } html body #df-home .df-btn.df-big { padding: 14px !important; }
+    #df-home .df-row3 { grid-template-columns: 1.4fr 1fr 1fr; max-width: 600px; } #df-home .df-row3 .df-lp { grid-column: auto; }
+    html body #df-home .df-row3 .df-btn { font-size: 16px !important; padding: 8px 6px !important; min-height: 56px; }
+    #df-home .df-gfx { max-width: 600px; margin-top: 2px; } }
+  @media (max-width: 599px) and (min-height: 521px) and (max-height: 680px) {
+    #df-home .df-hero { width: 76px; } #df-home h1 { font-size: 34px; margin: 0; } #df-home .df-sub { margin-bottom: 6px; } #df-home .df-goal { margin-bottom: 10px; padding: 8px 10px; font-size: 17px; }
+    html body #df-home .df-btn { padding: 12px !important; font-size: 19px !important; margin-bottom: 9px; } html body #df-home .df-btn.df-big { padding: 14px !important; font-size: 26px !important; }
+    html body #df-home .df-row3 .df-btn:not(.df-lp) { padding: 6px !important; font-size: 16px !important; } #df-home .df-gfx { margin-top: 2px; gap: 4px; } #df-home .df-gfx small { min-height: 0; } }
+  @media (min-height: 521px) { html body #df-home .df-gfx button { min-height: 40px !important; } }
+  @media (max-width: 330px) { #df-home .df-gfx > span { display: none; } html body #df-home .df-gfx button { padding: 5px !important; font-size: 12px !important; } #df-home .df-gfx { gap: 3px; } }
+  @media (max-width: 599px) and (max-height: 680px) { #df-howto h2 + .df-step { display: none; } #df-howto .df-tabs button { font-size: 14px !important; padding: 8px 4px !important; min-height: 44px; }   /* the goal is on the home screen */
+    #df-howto .df-step { padding: 4px 6px; } }
+  /* result screens: buttons always in view (the two small ones side by side); only the career list gives way when there is no room */
+  @media (max-width: 899px) and (min-height: 521px) {
+    #df-end .df-box, #lp-end .df-box { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; max-height: 100%; min-height: 0; }
+    #df-end .df-box { grid-template-rows: auto auto auto auto minmax(0, auto) auto auto; } #lp-end .df-box { grid-template-rows: auto auto auto minmax(0, auto) auto auto; }
+    #df-end .df-box > *, #lp-end .df-box > * { grid-column: 1 / -1; margin: 0 auto; }
+    #df-end .df-box > .cr-end, #lp-end .df-box > .cr-end { min-height: 0; overflow-y: auto; width: 100%; }
+    #df-end .df-score b { font-size: 40px; } #df-end-why, #lp-end-why { font-size: 16px; line-height: 1.3; } #df-end .df-rows td, #lp-end .df-rows td { padding: 2px 8px; }
+    html body #df-end .df-btn, html body #lp-end .df-btn { grid-column: auto; margin: 0; max-width: none; padding: 6px !important; min-height: 46px; font-size: 16px !important; }
+    html body #df-end .df-btn.df-big, html body #lp-end .df-btn.df-big { grid-column: 1 / -1; min-height: 54px; font-size: 24px !important; } }
+  /* the Missions icon sat under the flight-path picture, so it could not be tapped; hidden in the web edition (its code stays), 25-Dec-2026 */
+  body.df #mission-btn { display: none; }
+  /* How to Fly: the steps take the space that is left, PLAY and BACK always in view side by side; two columns on a wide window */
+  body.df #df-howto.df-show { padding: 10px; }
+  #df-howto .df-box { display: grid; grid-template-columns: 1fr 1.6fr; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; gap: 6px 10px; max-height: 100%; min-height: 0; max-width: 940px; }
+  #df-howto .df-box > * { grid-column: 1 / -1; margin: 0; } #df-howto h2 { margin: 0; font-size: 22px; }
+  #df-howto [data-df-page] { min-height: 0; overflow-y: auto; } #df-howto .df-tabs { gap: 8px; }
+  html body #df-howto .df-btn { max-width: none; margin: 0; padding: 8px !important; min-height: 48px; font-size: 20px !important; }
+  #df-howto .df-btn.df-ghost { grid-column: 1; grid-row: 6; } #df-howto .df-btn.df-big { grid-column: 2; grid-row: 6; }
+  #df-howto .df-step { margin: 0; padding: 5px 8px; gap: 8px; } #df-howto [data-df-page].df-show { display: grid; gap: 5px; align-content: start; }
+  #df-howto .df-step svg { flex-basis: 42px; width: 42px; height: 42px; } #df-howto .df-step p { font-size: 13px; line-height: 1.3; }
+  @media (min-width: 700px) { #df-howto [data-df-page].df-show { grid-template-columns: 1fr 1fr; } #df-howto .df-step p { font-size: 15px; } #df-howto .df-step svg { flex-basis: 56px; width: 56px; height: 56px; } }
 </style>
 <script>
   // ◀ ▶ beside the control deck: slide one screen of panels; each arrow dims at its end; same height as the deck
@@ -615,9 +651,49 @@
     background: rgba(15,23,42,0.97); border: 1px solid #38bdf8; border-radius: 8px; box-shadow: 0 -6px 20px rgba(0,0,0,.5); }
   .deck-pop.open { display: flex; }
   .deck-pop button { width: 100%; text-align: left; font-size: 12px !important; padding: 7px 12px !important; white-space: nowrap; }
+  html body.deck-full.deck-mini #control-deck { flex-wrap: nowrap !important; gap: 4px !important; }
+  html body.deck-full.deck-mini #control-deck > .panel-box, html body.deck-full.deck-mini #control-deck > .panel-box:nth-child(n+3) { padding: 0 !important; border: 0 !important; background: none !important; }
+  html body.deck-full.deck-mini #control-deck button { height: 40px !important; min-width: 44px; padding: 0 9px !important; font-size: 11.5px !important; font-weight: 700; }
+  html body.deck-mini .deck-mini-btn { background: rgba(2,132,199,.25) !important; border: 1px solid #38bdf8 !important; color: #e2e8f0 !important; } html body.deck-mini .deck-mini-btn.on { background: #0284c7 !important; }
+  .deck-mini-pop { max-width: calc(100vw - 12px); min-width: 180px; color: #e2e8f0; } .deck-mini-pop b { font-size: 11px; color: #38bdf8; }
+  .deck-mini-pop .btn-grid { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 !important; } .deck-mini-pop #btn-threats { grid-column: 1 / -1; }
+  html body .deck-mini-pop button { min-height: 40px; height: 40px !important; text-align: center; } html body .deck-mini-pop select { min-height: 40px; }
   .deck-pop hr { border: 0; border-top: 1px solid #334155; margin: 2px 0; }
 </style>
 <script>
+  // Web edition in a short computer window (the Stratos play window is 864 x 590, 25-Dec-2026): each group of the full bar
+  // becomes one button that opens its controls above it, so the bar is one row and nothing runs off the sides. Every
+  // button and list stays reachable, keys unchanged. Bigger windows and the full edition keep the full bar.
+  window.addEventListener('DOMContentLoaded', () => {
+    const deck = document.getElementById('control-deck');
+    if (!deck || !document.body.classList.contains('df') || !document.body.classList.contains('deck-full') || window.innerHeight > 700) return;
+    document.body.classList.add('deck-mini');
+    const NAMES = ['AIRCRAFT', 'CAMERA', 'JET', 'AIRPORT', 'WEATHER', 'TIME', 'GRAPHICS', 'FLIGHT', 'AUTOPILOT'];
+    let open = null;
+    const close = () => { if (open) { open.pop.classList.remove('open'); open.trig.classList.remove('on'); open.trig.setAttribute('aria-expanded', 'false'); open = null; } };
+    [...deck.querySelectorAll('.panel-box')].forEach((panel, i) => {
+      const pop = document.createElement('nav'); pop.className = 'deck-pop deck-mini-pop';
+      while (panel.firstChild) pop.appendChild(panel.firstChild);
+      document.body.appendChild(pop);
+      const trig = document.createElement('button'); trig.className = 'deck-mini-btn'; trig.textContent = (NAMES[i] || 'MORE') + ' \u25b4'; trig.setAttribute('aria-expanded', 'false');
+      trig.onclick = () => {
+        trig.blur();                                   // so Space stays the gun
+        const again = open && open.pop === pop; close(); if (again) return;
+        pop.classList.add('open'); trig.classList.add('on'); trig.setAttribute('aria-expanded', 'true'); open = { pop, trig };
+        const r = trig.getBoundingClientRect();
+        pop.style.bottom = (window.innerHeight - r.top + 6) + 'px';
+        pop.style.left = Math.max(6, Math.min(r.left, window.innerWidth - pop.offsetWidth - 6)) + 'px';
+      };
+      pop.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) b.blur(); });
+      panel.appendChild(trig);
+    });
+    const snd = document.getElementById('btn-sound');   // sound stays one tap away
+    if (snd) { const box = document.createElement('div'); box.className = 'panel-box'; box.appendChild(snd); deck.appendChild(box); }
+    document.addEventListener('pointerdown', (e) => { if (open && !open.pop.contains(e.target) && !e.target.closest('.deck-mini-btn')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    window.addEventListener('resize', close);
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 0);   // the 3D view takes the space the bar gave back
+  });
   // Bottom row: a group with more than one button becomes one button ("GROUP: current choice") that pops up its
   // list above it. The original buttons move into the list unchanged (their ids, onclick and keys keep working).
   window.addEventListener('DOMContentLoaded', () => {
@@ -958,6 +1034,7 @@
       init() {
         if (this.initialized) return;
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;   // this browser has no sound: the game plays on without it
         this.ctx = new AudioCtx();
 
         this.masterCompressor = this.ctx.createDynamicsCompressor();
@@ -1223,7 +1300,7 @@
     window.toggleSound = () => {
       audio.init();
       audio.muted = !audio.muted;
-      if (audio.muted) audio.ctx.suspend(); else audio.ctx.resume();
+      if (audio.ctx) { if (audio.muted) audio.ctx.suspend(); else audio.ctx.resume(); }
       document.getElementById('btn-sound').classList.toggle('active', !audio.muted);
     };
     window.addEventListener('keydown', () => audio.init(), { once: true });

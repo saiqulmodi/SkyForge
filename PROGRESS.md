@@ -66,3 +66,4 @@ Not approved: do none of these until the user says yes to that number.
 - 2026-12-25: web edition, player 2's D-pad no longer makes the jet vanish (aad5f1f; on Stratos staging, 5747252b).
 - 2026-12-25: phone touch controls small and see-through, below the jet's engines (23.3 % -> 8.8 % of a 360x598 screen; c37f487, on Stratos staging, afe71a86).
 - 2026-12-25: option 10 done: RUNWAY no longer gives page errors, the NAV screen shows the runway and distance (9081c63, on Stratos staging, 02cf1e84).
+- 2026-12-25: web edition fits the Stratos play window and small phones (user: "Make my held-back games READY FOR LIVE on staging"): home, How to Fly, dogfight and landing result screens; in short computer windows (700 px or less) each control group is one button (body.deck-mini, index.html); sound is optional; Missions icon hidden in the web edition (it sat under the flight-path picture). All in index.html, web/ rebuilt; on Stratos staging, 37bd33b0.
