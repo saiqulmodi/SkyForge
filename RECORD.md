@@ -12,10 +12,11 @@ Kept up to date with each round of work. Newest round first in "Done".
 ## Done
 
 ### Web edition rebuilt with the faster cockpit (25-Dec-2026)
-- User: "yes, build web/ with the faster cockpit". Built with python tools/build_web.py (2.4 MB). NOT on Stratos: staging and production still have the build before this.
+- User: "yes, build web/ with the faster cockpit". Built with python tools/build_web.py (2.4 MB). On Stratos staging the same day (below); not in production.
 - Changed in web/: index.html, src/aircraft/cockpitInterior.js, src/aircraft/cockpit_instruments.js, src/multiplayer/wingman.js. Besides the cockpit, the build carries the same-day root changes (helicopter / trainer hidden, airliner readings), which change nothing a player sees in the fighter-only edition.
 - Tested in Chrome, desktop 1366x768 and an emulated 390x844 touch screen: home screen, dogfight start, landing practice start, fighter only; no page errors.
 - FPS in a dogfight, cockpit view, hidden Chrome on the AMD Radeon chip, laptop on battery at about 16 %, where Chrome seemed to stop at 30: Low 18.5 -> 30, Medium 18.1 -> 30, High 13.9 -> 25.3. Emulated phone with a 4x slower CPU: 11.8 -> 12.0, no change.
+- On Stratos staging (25-Dec-2026, user: "yes, put this build on Stratos staging"): stratos-games-site staging commit d09cfa1f, games/saiqulmodi-skyforge/ index.html, src/aircraft/cockpitInterior.js, src/aircraft/cockpit_instruments.js and src/multiplayer/wingman.js only (game.json and preview.mp4 kept). Before the push a round was started, lost and restarted on desktop and at 296x779. On https://stratos-family-staging.vercel.app the same 4 files are served, and PLAY starts the dogfight on desktop and an emulated phone with no console errors. Not in production (Saturday release).
 
 ### Airliner cockpit shows its own readings (25-Dec-2026, full edition)
 - User: "yes, fix the airliner readings, retest, commit both locally". No push.
