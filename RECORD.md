@@ -11,6 +11,11 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Airliner cockpit shows its own readings (25-Dec-2026, full edition)
+- User: "yes, fix the airliner readings, retest, commit both locally". No push.
+- The airliner's speed, altitude, heading, climb rate and Mach were frozen at the fighter's last values (0 from a fresh start) since 09-Nov-2026: fighterHudData() in index.html gave other aircraft the fighter's old data, which replaced their own. They now get only { fighterHud: false }.
+- Tested in Chrome, desktop and an emulated phone size, fresh start and after flying the fighter: every redraw of the main screen and the HUD within 1 kt and 1 ft of the true value; the same check fails on the old build. 22 menu / gamepad / take-off checks and the tools tests pass.
+
 ### Cockpit view about twice as fast on computers (25-Dec-2026, full edition)
 - User: "make the cockpit screen fix in the full edition of SkyForge". No push. web/ not rebuilt; its next build will include this.
 - Cause: the HUD glass and the cockpit screens were drawn by the graphics chip and copied into the 3D view many times a second, and each copy made the chip wait. src/aircraft/cockpitInterior.js (CombinerHud) and src/aircraft/cockpit_instruments.js (CockpitMfdSet) now use willReadFrequently, so the CPU draws them. Same drawing, same rate.

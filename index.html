@@ -2530,8 +2530,9 @@
 
     // Fighter HUD data (both views): src/hud/fighterHud.js
     const hudData = { fighterHud: false };
+    const NO_FIGHTER_HUD = { fighterHud: false };   // other aircraft: never the fighter's last readings (25-Dec-2026: they froze the airliner's screens)
     function fighterHudData() {
-      if (currentAircraft !== 'fighter') { hudData.fighterHud = false; return hudData; }
+      if (currentAircraft !== 'fighter') return NO_FIGHTER_HUD;
       const altFt = heightAboveGroundFt();
       Object.assign(hudData, {
         fighterHud: true, q: bodyQuat, vel: state.vel, yaw: state.rot.y, bankDeg: -state.rot.z * 180 / Math.PI,
