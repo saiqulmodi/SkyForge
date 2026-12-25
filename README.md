@@ -2,8 +2,8 @@
 
 ![SkyForge](thumbnail.png)
 
-A 3D flight simulator over real South India terrain: four aircraft (trainer, cargo transport, stealth fighter,
-helicopter), 29 real airports with runway lights and PAPI, routes between airports with a NAV autopilot, ILS
+A 3D flight simulator over real South India terrain: two aircraft (stealth fighter, cargo transport),
+29 real airports with runway lights and PAPI, routes between airports with a NAV autopilot, ILS
 approaches, wind and monsoon rain, a fighter weapons range, two players on one screen (two PS5 pads), colour-coded
 track guidance with terrain / stall / bank warnings, and a full crash sequence (eject, parachute, fire, debris).
 

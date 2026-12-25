@@ -7,9 +7,17 @@ Kept up to date with each round of work. Newest round first in "Done".
 | Version | Where | Aircraft | Stratos |
 |---|---|---|---|
 | Web (phone and browser) | `web/`, built by `python tools/build_web.py` from the root files; never edit `web/` by hand | Fighter only | The only version for stratos.games |
-| Full | repo root, `index.html` | Fighter, trainer, airliner, helicopter | Never on Stratos |
+| Full | repo root, `index.html` | Fighter, airliner (trainer and helicopter hidden since 25-Dec-2026, files kept) | Never on Stratos |
 
 ## Done
+
+### Helicopter and trainer hidden (25-Dec-2026, full edition)
+- User: "hide the helicopters and the trainer in the full edition of SkyForge", "Keep all their files and code", "Do NOT push". There is one helicopter that can be flown; the second one (buildAttackHelicopter in src/aircraft/trainer.js) is old code that never appears.
+- index.html: the two buttons are hidden, HIDDEN_AIRCRAFT leaves them out of player 1's gamepad list, and selectAircraft() opens the fighter when a hidden one is asked for. The game saves no aircraft choice. src/multiplayer/wingman.js: ORDER (player 2's gamepad list) is airliner + fighter.
+- To show them again: empty HIDDEN_AIRCRAFT, delete the #btn-trainer, #btn-heli style line, and put both back in ORDER.
+- web/ not rebuilt (already fighter only). A build in a scratch copy works.
+- Tested in Chrome, 1366x768 and an emulated 390x844 touch screen (not a real phone): menu, all letter and digit keys, both gamepad lists (simulated pads), made-up old settings naming the helicopter, take-off of both aircraft: 22 checks pass, no page errors. tools tests pass.
+- Before / after, alternating, laptop on battery: desktop Medium load 1.58 / 1.52 s, 18.7 / 18.8 FPS; emulated phone Low load 1.39 / 1.37 s, 60 / 60 FPS. No real speed change.
 
 ### Flight-path picture and map side by side on very narrow phones (25-Dec-2026)
 - User: "yes, put the flight-path picture and map side by side" (at 296 px, the width the Stratos page can give a phone, the picture covered 61 px of the map).
