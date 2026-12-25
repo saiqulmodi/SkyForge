@@ -2548,7 +2548,9 @@
         ils: ilsNow,
         weapons: weaponsHudData()
       });
-      if (rtb.active && rtb.phase !== 'rollout') hudData.nav = { turn: rtb.turnDeg, complete: false };
+      // return to runway: steer by its own turn; the name and distance are the chosen runway's (the NAV screen prints them)
+      if (rtb.active && rtb.phase !== 'rollout') hudData.nav = { turn: rtb.turnDeg, complete: false, name: `${rtbEnd.icao} ${rtbEnd.ident}`,
+        distNm: Math.hypot(rtbEnd.thrX - state.pos.x, rtbEnd.thrZ - state.pos.z) / 1852 };
       return hudData;
     }
     function gearDownNow() { return !state.onGround && (heightAboveGroundFt() < 300 || (rtb.active && rtb.gearDown)); }

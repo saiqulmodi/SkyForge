@@ -604,7 +604,7 @@ export class CockpitMfdSet {
       ctx.fillStyle = '#e879f9';
       ctx.font = 'bold 12px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`${d.nav.name} ${d.nav.distNm.toFixed(1)} NM`, cx, MFD_SIZE - 12);
+      ctx.fillText(`${d.nav.name || '---'} ${Number.isFinite(d.nav.distNm) ? d.nav.distNm.toFixed(1) : '---'} NM`, cx, MFD_SIZE - 12);   // '---' until a value is ready
     }
 
     ctx.fillStyle = '#fbbf24';
