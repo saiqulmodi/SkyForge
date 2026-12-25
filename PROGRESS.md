@@ -50,4 +50,4 @@ World: origin = VOBL 09L/27R centre, y = 0 = 915 m AMSL; -Z east, +Z west, -X no
 - 2026-12-25: cockpit HUD and screens drawn by the CPU on computers: cockpit view about twice as fast.
 - 2026-12-25: airliner cockpit readings fixed (were frozen at the fighter's last values).
 - 2026-12-25: web edition rebuilt with the faster cockpit (on Stratos staging, d09cfa1f).
-- 2026-12-25: web edition, player 2's D-pad no longer makes the jet vanish (local commit).
+- 2026-12-25: web edition, player 2's D-pad no longer makes the jet vanish (aad5f1f; on Stratos staging, 5747252b).

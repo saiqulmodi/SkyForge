@@ -12,10 +12,12 @@ Kept up to date with each round of work. Newest round first in "Done".
 ## Done
 
 ### Player 2's D-pad fixed in the web edition (25-Dec-2026)
-- User: "Yes to one task only: option 7, player 2's D-pad in the web edition". Local commit, no push, not on Stratos.
+- User: "Yes to one task only: option 7, player 2's D-pad in the web edition". Commit aad5f1f, pushed the same day; on Stratos staging (below), not in production.
 - Before: in web/, 2 players, player 2's D-pad left or right gave "TypeError: FACTORIES[type] is not a function" (wingman.js setType) and player 2's jet vanished: the airliner was in the list, but the web build has only the fighter.
 - src/multiplayer/wingman.js: the list keeps only aircraft the edition has; with one aircraft the D-pad does nothing (no respawn, no free missiles). Full edition unchanged: airliner and fighter. web/ rebuilt with tools/build_web.py; only its wingman.js changed.
 - Tested in Chrome (hidden window, simulated gamepads), both editions: player 2 D-pad, gun, missile, rejoin. One player, desktop and emulated phone: web round won (5 jets hit by the game's own missile, launched 900 m behind each by a test helper), lost and restarted; full edition crash and restart. No page errors; tools tests and the 22 menu / gamepad / take-off checks pass.
+- On Stratos staging (25-Dec-2026, user: "push commit aad5f1f to GitHub, then put this web/ build on Stratos staging"): stratos-games-site staging commit 5747252b, games/saiqulmodi-skyforge/src/multiplayer/wingman.js only. game.json (full page text) and preview.mp4 there always differ from web/ and are kept. On https://stratos-family-staging.vercel.app the same file is served; a round started, lost and restarted on desktop and an emulated phone, and player 2's D-pad left and right kept the fighter, with no console errors.
+- Live release: started by hand on GitHub by Sahil, Sahariar, Sarfaraj or Mohua (Saturday call). On 25-Dec-2026 SkyForge was also in hidden_on_live (#109): it stays hidden on stratos.games until Mohua passes it.
 
 ### Web edition rebuilt with the faster cockpit (25-Dec-2026)
 - User: "yes, build web/ with the faster cockpit". Built with python tools/build_web.py (2.4 MB). On Stratos staging the same day (below); not in production.
