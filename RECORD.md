@@ -11,6 +11,12 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Player 2's D-pad fixed in the web edition (25-Dec-2026)
+- User: "Yes to one task only: option 7, player 2's D-pad in the web edition". Local commit, no push, not on Stratos.
+- Before: in web/, 2 players, player 2's D-pad left or right gave "TypeError: FACTORIES[type] is not a function" (wingman.js setType) and player 2's jet vanished: the airliner was in the list, but the web build has only the fighter.
+- src/multiplayer/wingman.js: the list keeps only aircraft the edition has; with one aircraft the D-pad does nothing (no respawn, no free missiles). Full edition unchanged: airliner and fighter. web/ rebuilt with tools/build_web.py; only its wingman.js changed.
+- Tested in Chrome (hidden window, simulated gamepads), both editions: player 2 D-pad, gun, missile, rejoin. One player, desktop and emulated phone: web round won (5 jets hit by the game's own missile, launched 900 m behind each by a test helper), lost and restarted; full edition crash and restart. No page errors; tools tests and the 22 menu / gamepad / take-off checks pass.
+
 ### Web edition rebuilt with the faster cockpit (25-Dec-2026)
 - User: "yes, build web/ with the faster cockpit". Built with python tools/build_web.py (2.4 MB). On Stratos staging the same day (below); not in production.
 - Changed in web/: index.html, src/aircraft/cockpitInterior.js, src/aircraft/cockpit_instruments.js, src/multiplayer/wingman.js. Besides the cockpit, the build carries the same-day root changes (helicopter / trainer hidden, airliner readings), which change nothing a player sees in the fighter-only edition.

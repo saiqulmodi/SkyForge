@@ -11,7 +11,9 @@ import { stepFixedWingAir, liftAccel as wingLift, resetAero } from '../physics/f
 // P2 pad: right stick pitch/roll, left stick throttle + rudder, L2/R2 throttle, Cross = gun (fighter),
 // Square = missile on lock (fighter), D-pad left/right = change aircraft, Options = respawn beside player 1.
 const FACTORIES = { fighter: createFighter };
-const ORDER = ['airliner', 'fighter'];   // trainer and heli hidden, not deleted (25-Dec-2026, user)
+// trainer and heli hidden, not deleted (25-Dec-2026, user). Only aircraft this edition has: the web edition's FACTORIES
+// holds the fighter alone, and the airliner in this list made player 2's jet vanish there (25-Dec-2026)
+const ORDER = ['airliner', 'fighter'].filter((id) => FACTORIES[id]);
 const NAMES = { trainer: 'TRAINER', airliner: 'AIRLINER', fighter: 'FIGHTER', heli: 'HELICOPTER' };
 
 export class Wingman {
@@ -99,6 +101,7 @@ export class Wingman {
       s.throttle = Math.max(0, Math.min(1, s.throttle + pad.throttleRate * 0.4 * dt));
       for (const a of pad.actions) {
         if (a === 'prevAircraft' || a === 'nextAircraft') {
+          if (ORDER.length < 2) continue;   // one aircraft only: the D-pad must not respawn player 2 or refill the missiles
           const step = a === 'nextAircraft' ? 1 : ORDER.length - 1;
           this.setType(ORDER[(ORDER.indexOf(this.type) + step) % ORDER.length]);
           this.spawnBeside(p1);
