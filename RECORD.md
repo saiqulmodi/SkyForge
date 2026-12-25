@@ -11,6 +11,14 @@ Kept up to date with each round of work. Newest round first in "Done".
 
 ## Done
 
+### Phone touch controls cover less of the view (25-Dec-2026)
+- User: "Yes to one task only: make the phone touch controls cover less of the view" (real phone: the controls filled the bottom third and hid the jet's engines). Target 10 % or less when not touched; "Do NOT push or copy to Stratos ... Wait for my yes". Committed locally only.
+- src/core/touchControls.js (and three phone style lines in index.html): every control is an invisible touch cell of at least 48x48 px, side by side, with a 32 px see-through round picture in it (the stick's picture 77 px in a 116 px touch circle). Touched: that one grows (32 -> 48 px, stick 77 -> 116 px) and brightens in place, then shrinks. Words always shown (STEER hides while the stick is held).
+- Moved, so the engines are clear in the outside view: all rows now sit at the bottom edge; upright, the two menu buttons (aircraft / 2 players, and camera / reset head / approach / sound) moved from under the rows to above the stick. Nothing removed; top panels, stick strength and desktop unchanged.
+- Covered by visible controls and words, before -> after: 360x598 23.3 % -> 8.8 %, 390x844 16.4 % -> 5.7 %, 844x390 15.5 % -> 5.7 %, 296x598 9.7 % after. Very short sideways frames stay above 10 % (480x296).
+- Tested in Chrome, emulated touch (not a real phone), 26 checks at each of 360x598, 390x844, 844x390: every button, steer + gun together, release one finger, slide off, cancel, app switch, both menus, lost round, restart; no overlap at 9 other frame sizes; desktop layout same as before in both editions; the four tools/*.mjs suites pass.
+- Found, not caused by this and not fixed: tapping RUNWAY gives a short burst of page errors ("toFixed", cockpit_instruments.js:607 drawNav), the same in the build before.
+
 ### Player 2's D-pad fixed in the web edition (25-Dec-2026)
 - User: "Yes to one task only: option 7, player 2's D-pad in the web edition". Commit aad5f1f, pushed the same day; on Stratos staging (below), not in production.
 - Before: in web/, 2 players, player 2's D-pad left or right gave "TypeError: FACTORIES[type] is not a function" (wingman.js setType) and player 2's jet vanished: the airliner was in the list, but the web build has only the fighter.

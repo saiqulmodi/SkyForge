@@ -62,3 +62,4 @@ Not approved: do none of these until the user says yes to that number.
 - 2026-12-25: airliner cockpit readings fixed (were frozen at the fighter's last values).
 - 2026-12-25: web edition rebuilt with the faster cockpit (on Stratos staging, d09cfa1f).
 - 2026-12-25: web edition, player 2's D-pad no longer makes the jet vanish (aad5f1f; on Stratos staging, 5747252b).
+- 2026-12-25: phone touch controls small and see-through, below the jet's engines (23.3 % -> 8.8 % of a 360x598 screen); committed locally, not pushed, not on Stratos.

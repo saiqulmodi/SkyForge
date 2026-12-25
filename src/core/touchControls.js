@@ -43,10 +43,8 @@ const SYM = {
 const CSS = `
   /* Phones show only the view, the two tabs, the map and the flight buttons (user, 03-Nov-2026) */
   #sf-badge, #audio-banner, #hud-canvas, #pad-note, #wingman-hud { display: none !important; }
-  html body #control-deck { left: 8px !important; right: 8px !important; }
   .deck-pop-btn .t { display: none; }
   /* Tabs and their lists as big picture buttons, no words */
-  html body #control-deck > .panel-box { padding: 3px !important; border-radius: 12px !important; }
   html body .deck-pop-btn, html body .deck-pop button { width: 64px !important; height: 44px !important; padding: 0 !important; font-size: 0 !important;
     color: transparent !important; border-radius: 10px !important; background-repeat: no-repeat !important; background-position: center !important; background-size: 34px 34px !important; }
   html body .deck-pop button { background-color: rgba(2, 132, 199, 0.35) !important; }
@@ -65,31 +63,65 @@ const CSS = `
   #btn-sound { background-image: ${SYM.soundOff} !important; }
   #btn-sound.active { background-image: ${SYM.soundOn} !important; }
   .no-touch { display: none !important; }   /* computer-only buttons (fly-by, missile camera, replay) */
-  /* Button size --tcb: 54 px, smaller only when the game frame is too narrow to hold the left group, the fire group and
-     the stick side by side (13-Dec-2026, user: "yes, make the touch buttons fit narrow game frames"; before, below
-     554 px sideways / 374 px upright the groups overlapped). --tcp: the stick, 116 px at full size. */
-  html body { --tcb: min(54px, calc((100vw - 60px) / 9.15)); --tcp: calc(var(--tcb) * 2.148); }
-  nav.tc { position: fixed; z-index: 10004; bottom: 66px; touch-action: none; user-select: none; -webkit-user-select: none;
+  /* Small see-through controls (25-Dec-2026, user: the controls "cover less of the view"). The touch area and the
+     picture are separate: each button is an invisible cell, at least 48 x 48 px and side by side with the next one,
+     and .tc-face inside it is the small round picture. A touched control grows and brightens in place (transform
+     only, so nothing else moves). The rows sit at the bottom edge, under the jet's engines in the outside view.
+     --tcc: cell width (54 px, 48 on narrow frames); --tch: cell height; --tcf: picture; --tcp: the stick's touch
+     circle, up to 116 px (its picture is two thirds of that until touched). */
+  html body { --tcc: clamp(48px, calc((100vw - 12px) / 6.15), 54px); --tch: 48px; --tcf: 32px; --tcg: 4px;
+    --tcp: min(116px, calc(100vw - 4 * var(--tcc) - 3 * var(--tcg))); --tce: calc(var(--tcg) + env(safe-area-inset-bottom, 0px)); }
+  nav.tc { position: fixed; z-index: 10004; bottom: var(--tce); touch-action: none; user-select: none; -webkit-user-select: none;
     -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-  #tc-left { left: 8px; display: grid; gap: 6px; grid-template-columns: repeat(5, var(--tcb)); }
-  #tc-fire { right: calc(var(--tcp) + 16px); display: none; grid-template-columns: repeat(2, var(--tcb)); gap: 6px; }
+  #tc-left { left: var(--tcg); display: grid; grid-template-columns: repeat(2, var(--tcc)); }
+  #tc-fire { right: calc(var(--tcp) + 2 * var(--tcg)); display: none; grid-template-columns: repeat(2, var(--tcc)); }
   #tc-fire.show { display: grid; }
-  html body nav.tc button { width: var(--tcb) !important; height: var(--tcb) !important; padding: 0 !important; display: flex; align-items: center;
-    justify-content: center; border: 1px solid #38bdf8; border-radius: 12px; color: #e2e8f0; touch-action: none;
-    background: rgba(15, 23, 42, 0.55) !important; }
-  html body nav.tc button.on { background: rgba(2, 132, 199, 0.9) !important; color: #fff; }
-  html body #tc-fire button { border-color: #f97316; color: #fdba74; }
-  html body #tc-fire button.on { background: rgba(234, 88, 12, 0.9) !important; color: #fff; }
-  #tc-pad { right: 8px; width: var(--tcp); height: var(--tcp); border-radius: 50%; border: 1px solid #38bdf8; color: #7dd3fc;
-    background: rgba(15, 23, 42, 0.45); }
+  html body nav.tc button { position: relative; width: var(--tcc) !important; height: var(--tch) !important; padding: 0 !important; margin: 0 !important;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 0 !important; border-radius: 0;
+    background: none !important; color: #f1f5f9; touch-action: none; }
+  html body #tc-brake { width: calc(var(--tcc) * 2) !important; grid-column: span 2; }
+  html body #tc-fire button { color: #fed7aa; }
+  .tc-face { box-sizing: border-box; pointer-events: none; border: 1px solid rgba(56, 189, 248, 0.6); border-radius: 50%; background: rgba(15, 23, 42, 0.3); }
+  nav.tc button .tc-face { width: var(--tcf); height: var(--tcf); display: flex; align-items: center; justify-content: center;
+    transform-origin: 50% 100%; transition: transform 0.08s, background-color 0.08s; }
+  nav.tc button .tc-face svg { width: 20px; height: 20px; filter: drop-shadow(0 0 1.5px #000); }
+  #tc-fire .tc-face { border-color: rgba(249, 115, 22, 0.7); }
+  nav.tc .tc-word { text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px #000; }
+  nav.tc button.on { z-index: 1; }
+  html body nav.tc button.on { color: #fff; }
+  nav.tc button.on .tc-face { transform: scale(1.5); background: rgba(2, 132, 199, 0.9); border-color: #e0f2fe; }
+  #tc-fire button.on .tc-face { background: rgba(234, 88, 12, 0.9); border-color: #ffedd5; }
+  #tc-pad { right: var(--tcg); width: var(--tcp); height: var(--tcp); border-radius: 50%; color: #7dd3fc; }
+  #tc-pad .tc-face { position: absolute; inset: 17%; transition: inset 0.08s, background-color 0.08s; }
+  #tc-pad.on .tc-face { inset: 0; border-color: #38bdf8; background: rgba(15, 23, 42, 0.45); }
   #tc-pad svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-  #tc-knob { position: absolute; left: 50%; top: 50%; width: calc(var(--tcp) * 0.4); height: calc(var(--tcp) * 0.4);
-    margin: calc(var(--tcp) * -0.2) 0 0 calc(var(--tcp) * -0.2); border-radius: 50%;
-    border: 1px solid #38bdf8; background: rgba(2, 132, 199, 0.65); pointer-events: none; }
-  @media (orientation: portrait) {
-    html body { --tcb: min(54px, calc((100vw - 42px) / 6.15)); }
-    #tc-left { grid-template-columns: repeat(2, var(--tcb)); }
-    html body #tc-brake { width: calc(var(--tcb) * 2 + 6px) !important; grid-column: span 2; }
+  #tc-knob { position: absolute; left: 30%; top: 30%; width: 40%; height: 40%; box-sizing: border-box; border-radius: 50%;
+    border: 1px solid #38bdf8; background: rgba(2, 132, 199, 0.4); pointer-events: none; }
+  #tc-pad.on #tc-knob { background: rgba(2, 132, 199, 0.9); }
+  #tc-pad .tc-word { transition: opacity 0.08s; }
+  #tc-pad.on .tc-word { opacity: 0; }   /* the full-size stick needs the room */
+  /* The two menu buttons (aircraft / 2 players, camera / sound): same small picture in a full-size cell. Upright they sit
+     above the stick, so all the rows can go down; sideways between the two button groups. */
+  html body #control-deck { left: auto !important; right: var(--tcg) !important; bottom: calc(var(--tce) + var(--tcp)) !important;
+    gap: 0 !important; overflow: visible !important; pointer-events: none !important; }
+  html body #control-deck > .panel-box { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; pointer-events: auto; }
+  html body #control-deck .deck-pop-btn { position: relative; width: var(--tcc) !important; height: var(--tch) !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+    background-color: transparent !important; background-size: 0 0 !important; touch-action: manipulation; }
+  .deck-pop-btn::before { content: ''; position: absolute; left: calc(50% - var(--tcf) / 2); top: calc(50% - var(--tcf) / 2); width: var(--tcf); height: var(--tcf);
+    box-sizing: border-box; border: 1px solid rgba(56, 189, 248, 0.6); border-radius: 50%; background: rgba(15, 23, 42, 0.3) center / 22px 22px no-repeat;
+    background-image: inherit; transition: transform 0.08s, background-color 0.08s; }
+  .deck-pop-btn.on::before { transform: scale(1.5); background-color: rgba(2, 132, 199, 0.9); border-color: #e0f2fe; }
+  @media (orientation: landscape) {
+    html body { --tcc: 54px; --tcp: 116px; }
+    #tc-left { grid-template-columns: repeat(5, var(--tcc)); }
+    html body #tc-brake { width: var(--tcc) !important; grid-column: auto; }
+    html body #control-deck { left: calc(var(--tcg) + 5 * var(--tcc)) !important; right: calc(2 * var(--tcg) + var(--tcp) + 2 * var(--tcc)) !important;
+      bottom: var(--tce) !important; }
+  }
+  @media (orientation: landscape) and (max-width: 640px) {   /* short of width: the left group takes two rows */
+    html body { --tcc: 48px; }
+    #tc-left { grid-template-columns: repeat(3, var(--tcc)); }
+    html body #control-deck { left: calc(var(--tcg) + 3 * var(--tcc)) !important; }
   }
 `;
 
@@ -119,7 +151,7 @@ export function initTouchControls(map) {
     b.type = 'button';
     if (id) b.id = id;
     b.setAttribute('aria-label', label);
-    b.innerHTML = icon;
+    b.innerHTML = `<span class="tc-face">${icon}</span>`;
     const up = () => { b.classList.remove('on'); if (onUp) onUp(); else release(code); };
     b.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -171,8 +203,8 @@ export function initTouchControls(map) {
   // Stick: slide the finger; two directions at once give pitch and roll together
   const pad = makeNav('tc-pad');
   pad.setAttribute('aria-label', 'Flight stick');
-  pad.innerHTML = '<svg viewBox="0 0 124 124" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    + '<path d="M54 18l8-8 8 8"/><path d="M54 106l8 8 8-8"/><path d="M18 54l-8 8 8 8"/><path d="M106 54l8 8-8 8"/></svg><span id="tc-knob"></span>';
+  pad.innerHTML = '<span class="tc-face"><svg viewBox="0 0 124 124" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<path d="M54 18l8-8 8 8"/><path d="M54 106l8 8 8-8"/><path d="M18 54l-8 8 8 8"/><path d="M106 54l8 8-8 8"/></svg><span id="tc-knob"></span></span>';
   const knob = pad.querySelector('#tc-knob');
   // stick reach and knob travel follow the stick's size on screen (58 and 36 px at its full 116 px)
   const RADIUS_K = 58 / 116, TRAVEL_K = 36 / 116;
@@ -199,10 +231,11 @@ export function initTouchControls(map) {
     knob.style.transform = `translate(${x * TRAVEL}px, ${y * TRAVEL}px)`;
     setDirections(x, y);
   };
-  const endPad = () => { padPointer = null; knob.style.transform = ''; setDirections(0, 0); };
+  const endPad = () => { padPointer = null; pad.classList.remove('on'); knob.style.transform = ''; setDirections(0, 0); };
   pad.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     padPointer = e.pointerId;
+    pad.classList.add('on');
     pad.setPointerCapture(e.pointerId);
     movePad(e);
   });
@@ -212,6 +245,13 @@ export function initTouchControls(map) {
   pad.addEventListener('lostpointercapture', endPad);
   pad.addEventListener('contextmenu', (e) => e.preventDefault());
   releasers.push(endPad);
+
+  // The two menu buttons grow while touched, like the flight buttons (their own click opens the list, index.html)
+  const menuUp = () => document.querySelectorAll('.deck-pop-btn.on').forEach((b) => b.classList.remove('on'));
+  document.addEventListener('pointerdown', (e) => { const b = e.target.closest('.deck-pop-btn'); if (b) b.classList.add('on'); });
+  document.addEventListener('pointerup', menuUp);
+  document.addEventListener('pointercancel', menuUp);
+  releasers.push(menuUp);
 
   // The map stays in the corner, clear of the buttons: smaller on a phone, never wider than a narrow screen
   const fitMap = () => {

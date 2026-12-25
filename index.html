@@ -512,10 +512,8 @@
   .cr-debrief { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .cr-good { color: #4ade80; } .cr-work { color: #fdba74; }
   #lp-end-why { margin: 0 0 14px; font-size: 18px; }
   /* phones: short words under the flight buttons (only the web edition) */
-  body.df nav.tc button { flex-direction: column; gap: 1px; }
-  body.df nav.tc button svg { width: calc(var(--tcb, 54px) * 0.44); height: calc(var(--tcb, 54px) * 0.44); }   /* 24 px at full size */
   body.df .tc-word { font: 700 9px/1 system-ui, sans-serif; letter-spacing: .2px; white-space: nowrap; pointer-events: none; }
-  body.df .tc-pad-word { position: absolute; left: 0; right: 0; bottom: -14px; text-align: center; color: #7dd3fc; font-size: 11px; }
+  body.df .tc-pad-word { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; color: #7dd3fc; font-size: 11px; }
   /* while a screen is up, the game's own buttons stay hidden under it */
   body.df:has(.df-scr.df-show) nav.tc, body.df:has(.df-scr.df-show) #mission-btn { visibility: hidden; }
   /* phones held sideways: everything on the home screen fits without scrolling */
