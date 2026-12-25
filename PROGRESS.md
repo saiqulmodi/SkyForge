@@ -15,6 +15,17 @@ World: origin = VOBL 09L/27R centre, y = 0 = 915 m AMSL; -Z east, +Z west, -X no
 - [x] Moving map shows other airports' runways + ICAO
 - [x] Test several airports (take-off, approach, landing), no console errors, FPS, size; commit "Stage 3: South India airports"; STATUS: DONE
 
+## Waiting for my yes
+Not approved: do none of these until the user says yes to that number.
+- 1: Make the ground cheaper to draw and lower the default sharpness (more FPS).
+- 2: Correct the fighter and airliner weights, then add flaps and landing gear drag.
+- 3: Stop drawing the cockpit screens on phones, where they are never seen.
+- 4: Replace the cargo plane with a real passenger jet.
+- 5: Add the airliner to web/ (today it has only the fighter).
+- 6: Create a CLAUDE.md for this project.
+- 8: Skip drawing water hidden under the ground and ground detail too faint to see (more FPS).
+- 9: SKIPPED (user, 25-Dec-2026): correct the 2-player start message in web/ ("D-pad < > aircraft").
+
 ## Log
 - 2026-10-31: stage 3 started.
 - 2026-10-31: stage 3 done. 29 airports (8.7 KB JSON). runwayAt verified (VOMM 07/25, VOTV 14, VOCI 27, VOHS 09L, VOBL, VOML 24; abeam = none). Spawn VOMM 07 at field 56 ft, scenery + PAPI + crossing 12/30 visible; approach VOMM 07 / VOTV 14 with route home to the chosen runway; chase camera snaps after jumps. Browser window was throttled to ~1.6 FPS (stage-2 build identical there) - FPS not re-measured. Waiting for go on stage 4.
